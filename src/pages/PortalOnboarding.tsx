@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
@@ -8,12 +8,12 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { 
-  ArrowLeft, 
-  ArrowRight, 
-  User, 
-  FileText, 
-  Image, 
+import {
+  ArrowLeft,
+  ArrowRight,
+  User,
+  FileText,
+  Image,
   Calendar,
   Mail,
   CheckCircle
@@ -41,14 +41,17 @@ const specialtyOptions = [
   "Video Production",
 ];
 
+const STORAGE_KEY = "westlevy_onboarding_draft";
+
 const PortalOnboarding = () => {
   const { user, loading, isAuthenticated } = useAuth();
-  const [currentStep, setCurrentStep] = useState(1);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  const [currentStep, setCurrentStep] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
+    honorific: "",
     firstName: "",
     lastName: "",
     roleTitle: "",
@@ -63,6 +66,46 @@ const PortalOnboarding = () => {
     portfolioUrl: "",
     portfolioLabel: "",
   });
+
+  // Restore form data from localStorage on mount
+  useEffect(() => {
+    try {
+      const savedData = localStorage.getItem(STORAGE_KEY);
+      if (savedData) {
+        const parsed = JSON.parse(savedData);
+        if (parsed.formData) {
+          setFormData(parsed.formData);
+        }
+        if (parsed.currentStep) {
+          setCurrentStep(parsed.currentStep);
+        }
+
+        // Show notification that progress was restored
+        toast({
+          title: "Progress restored",
+          description: "Your onboarding progress has been restored from your last session.",
+        });
+      }
+    } catch (error) {
+      console.error("Failed to restore onboarding data:", error);
+    }
+  }, [toast]);
+
+  // Save form data to localStorage whenever it changes
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          formData,
+          currentStep,
+          timestamp: new Date().toISOString(),
+        })
+      );
+    } catch (error) {
+      console.error("Failed to save onboarding data:", error);
+    }
+  }, [formData, currentStep]);
 
   if (loading) {
     return (
@@ -129,6 +172,7 @@ const PortalOnboarding = () => {
         .insert({
           user_id: user.id,
           slug: generateSlug(formData.firstName, formData.lastName),
+          honorific: formData.honorific || null,
           first_name: formData.firstName,
           last_name: formData.lastName,
           role_title: formData.roleTitle || null,
@@ -159,6 +203,13 @@ const PortalOnboarding = () => {
         title: "Profile created!",
         description: "Your agent profile has been set up successfully.",
       });
+
+      // Clear localStorage after successful profile creation
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (error) {
+        console.error("Failed to clear onboarding data:", error);
+      }
 
       navigate("/portal");
     } catch (error: any) {
@@ -238,6 +289,20 @@ const PortalOnboarding = () => {
                   </h2>
                   <p className="text-muted-foreground text-sm">
                     Tell us who you are
+                  </p>
+                </div>
+
+                <div>
+                  <Label htmlFor="honorific">Honorific (Optional)</Label>
+                  <Input
+                    id="honorific"
+                    value={formData.honorific}
+                    onChange={(e) => setFormData({ ...formData, honorific: e.target.value })}
+                    placeholder="e.g., Dr., Professor, Rev."
+                    className="mt-2 bg-background max-w-xs"
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Professional title or honorific
                   </p>
                 </div>
 

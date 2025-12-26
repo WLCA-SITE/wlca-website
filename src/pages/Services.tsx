@@ -4,8 +4,12 @@ import { Button } from "@/components/ui/button";
 import { pricingTiers } from "@/data/services";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useContentPage } from "@/hooks/useContentPage";
+import { ContentBlock } from "@/components/content/ContentBlock";
 
 const Services = () => {
+  const { content, loading, error } = useContentPage("services");
+
   return (
     <Layout>
       {/* Hero */}
@@ -43,6 +47,15 @@ const Services = () => {
                 <Button className="w-full mt-6 bg-primary text-primary-foreground">Start Partnership</Button>
               </div>
             ))}
+          </div>
+          
+          <div className="mt-16">
+            <ContentBlock
+              title={content?.title}
+              body={content?.body_json}
+              loading={loading}
+              error={error}
+            />
           </div>
         </div>
       </section>

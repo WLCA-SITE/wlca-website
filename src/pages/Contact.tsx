@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/button";
@@ -6,6 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MapPin, Mail, Phone, Send, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { useContentPage } from "@/hooks/useContentPage";
+import { ContentBlock } from "@/components/content/ContentBlock";
 
 const locations = [
   { city: "Milano", country: "Italy", icon: "🇮🇹" },
@@ -23,7 +27,10 @@ const inquiryTypes = [
 
 const Contact = () => {
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+  const { content, loading: contentLoading, error: contentError } = useContentPage("contact");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -31,18 +38,46 @@ const Contact = () => {
     message: "",
   });
 
+  const agentId = searchParams.get("agent_id");
+
+  useEffect(() => {
+    if (agentId) {
+      setFormData((prev) => ({
+        ...prev,
+        inquiryType: prev.inquiryType || "Hire Us",
+      }));
+    }
+  }, [agentId]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Simulate submission
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
+    setSubmitError(null);
+
+    const { error } = await supabase.from("inquiries").insert({
+      name: formData.name,
+      email: formData.email,
+      message: formData.message,
+      inquiry_type: formData.inquiryType || null,
+      agent_id: agentId,
+    });
+
+    if (error) {
+      setSubmitError(error.message);
+      toast({
+        title: "Error",
+        description: "We could not send your message. Please try again.",
+        variant: "destructive",
+      });
+      setIsSubmitting(false);
+      return;
+    }
+
     toast({
       title: "Message sent!",
-      description: "We'll get back to you within 24 hours.",
+      description: "We will get back to you within 24 hours.",
     });
-    
+
     setFormData({ name: "", email: "", inquiryType: "", message: "" });
     setIsSubmitting(false);
   };
@@ -214,10 +249,26 @@ const Contact = () => {
                       </>
                     )}
                   </Button>
+                  {submitError && (
+                    <p className="text-sm text-destructive mt-2" role="alert">
+                      {submitError}
+                    </p>
+                  )}
                 </form>
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="section-padding bg-background pt-0">
+        <div className="container-custom">
+          <ContentBlock
+            title={content?.title}
+            body={content?.body_json}
+            loading={contentLoading}
+            error={contentError}
+          />
         </div>
       </section>
     </Layout>

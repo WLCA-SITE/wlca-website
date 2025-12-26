@@ -2,24 +2,39 @@ import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { 
-  User, 
-  Settings, 
-  Calendar, 
-  Mail, 
-  LogOut, 
+import {
+  User,
+  Settings,
+  Calendar,
+  Mail,
+  LogOut,
   ArrowRight,
   CheckCircle,
   Circle,
-  Sparkles
+  Sparkles,
+  Trash2,
+  Edit
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface AgentProfile {
   id: string;
   slug: string;
+  honorific: string | null;
   first_name: string;
   last_name: string;
   role_title: string | null;
@@ -31,8 +46,31 @@ const Portal = () => {
   const { user, loading, signOut, isAuthenticated } = useAuth();
   const [agentProfile, setAgentProfile] = useState<AgentProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
+  const [deleteStep, setDeleteStep] = useState(0);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  // Helper function to format display name
+  const getDisplayName = () => {
+    if (agentProfile) {
+      const parts = [];
+      if (agentProfile.honorific) parts.push(agentProfile.honorific);
+      parts.push(agentProfile.first_name);
+      parts.push(agentProfile.last_name);
+      return parts.join(' ');
+    }
+    // Fallback: capitalize email username
+    if (user?.email) {
+      const username = user.email.split('@')[0];
+      // Capitalize first letter and add space before capitals (e.g., "brendenwing" -> "Brenden Wing")
+      return username
+        .replace(/([A-Z])/g, ' $1')
+        .replace(/^./, str => str.toUpperCase())
+        .trim();
+    }
+    return "Agent";
+  };
 
   useEffect(() => {
     if (!loading && !isAuthenticated) {
@@ -43,10 +81,10 @@ const Portal = () => {
   useEffect(() => {
     const fetchAgentProfile = async () => {
       if (!user) return;
-      
+
       const { data, error } = await supabase
         .from("agent_profiles")
-        .select("id, slug, first_name, last_name, role_title, is_published, profile_completeness")
+        .select("id, slug, honorific, first_name, last_name, role_title, is_published, profile_completeness")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -68,6 +106,35 @@ const Portal = () => {
       description: "You've been signed out successfully.",
     });
     navigate("/");
+  };
+
+  const handleDeleteProfile = async () => {
+    if (!agentProfile || deleteConfirmText !== "DELETE") return;
+
+    try {
+      // Delete agent profile (cascades to media, socials, sections, portfolio)
+      const { error } = await supabase
+        .from("agent_profiles")
+        .delete()
+        .eq("id", agentProfile.id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Profile deleted",
+        description: "Your profile has been permanently deleted.",
+      });
+
+      setDeleteStep(0);
+      setDeleteConfirmText("");
+      fetchAgentProfile(); // Refresh to show no profile state
+    } catch (error: any) {
+      toast({
+        title: "Error deleting profile",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   };
 
   if (loading || !user) {
@@ -95,10 +162,17 @@ const Portal = () => {
         <div className="container-custom">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <p className="text-muted-foreground text-sm">Welcome back,</p>
+              <p className="text-muted-foreground text-sm">
+                {agentProfile ? "Welcome back," : "Hello,"}
+              </p>
               <h1 className="font-heading text-2xl md:text-3xl font-bold text-foreground">
-                {agentProfile ? `${agentProfile.first_name} ${agentProfile.last_name}` : user.email}
+                {getDisplayName()}
               </h1>
+              {agentProfile && agentProfile.profile_completeness < 100 && (
+                <p className="text-sm text-muted-foreground mt-1">
+                  Your profile is {agentProfile.profile_completeness}% complete
+                </p>
+              )}
             </div>
             <div className="flex items-center gap-3">
               <Button
@@ -149,14 +223,14 @@ const Portal = () => {
                       Your Profile
                     </h2>
                     <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                      agentProfile.is_published 
+                      agentProfile.is_published
                         ? "bg-green-500/10 text-green-500"
                         : "bg-yellow-500/10 text-yellow-500"
                     }`}>
                       {agentProfile.is_published ? "Published" : "Draft"}
                     </span>
                   </div>
-                  
+
                   {/* Progress */}
                   <div className="mb-6">
                     <div className="flex justify-between text-sm mb-2">
@@ -164,7 +238,7 @@ const Portal = () => {
                       <span className="text-primary font-medium">{agentProfile.profile_completeness}%</span>
                     </div>
                     <div className="h-2 bg-muted rounded-full overflow-hidden">
-                      <div 
+                      <div
                         className="h-full bg-primary transition-all duration-500"
                         style={{ width: `${agentProfile.profile_completeness}%` }}
                       />
@@ -172,9 +246,17 @@ const Portal = () => {
                   </div>
 
                   <div className="flex flex-wrap gap-3">
+                    {agentProfile.profile_completeness < 100 && (
+                      <Button asChild className="bg-primary">
+                        <Link to="/portal/onboarding">
+                          <ArrowRight className="w-4 h-4 mr-2" />
+                          Resume Onboarding
+                        </Link>
+                      </Button>
+                    )}
                     <Button asChild variant="outline" className="border-primary text-primary">
                       <Link to="/portal/profile">
-                        <User className="w-4 h-4 mr-2" />
+                        <Edit className="w-4 h-4 mr-2" />
                         Edit Profile
                       </Link>
                     </Button>
@@ -185,6 +267,66 @@ const Portal = () => {
                         </Link>
                       </Button>
                     )}
+
+                    {/* Delete Profile Dialog */}
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="outline" className="border-destructive text-destructive">
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Delete Profile
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>
+                            {deleteStep === 0 && "Delete your profile?"}
+                            {deleteStep === 1 && "Are you absolutely sure?"}
+                            {deleteStep === 2 && "Final confirmation"}
+                          </AlertDialogTitle>
+                          <AlertDialogDescription>
+                            {deleteStep === 0 && (
+                              <>
+                                This will permanently delete your profile, including all images, portfolio items, and sections. This action cannot be undone.
+                              </>
+                            )}
+                            {deleteStep === 1 && (
+                              <>
+                                All your data will be lost forever. Your profile link will no longer work and all inquiries will be inaccessible.
+                              </>
+                            )}
+                            {deleteStep === 2 && (
+                              <>
+                                <p className="mb-4">Type <strong>DELETE</strong> below to confirm deletion:</p>
+                                <Input
+                                  value={deleteConfirmText}
+                                  onChange={(e) => setDeleteConfirmText(e.target.value)}
+                                  placeholder="Type DELETE"
+                                  className="font-mono"
+                                />
+                              </>
+                            )}
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel onClick={() => { setDeleteStep(0); setDeleteConfirmText(""); }}>
+                            Cancel
+                          </AlertDialogCancel>
+                          {deleteStep < 2 ? (
+                            <AlertDialogAction onClick={() => setDeleteStep(deleteStep + 1)} className="bg-destructive">
+                              Continue
+                            </AlertDialogAction>
+                          ) : (
+                            <AlertDialogAction
+                              onClick={handleDeleteProfile}
+                              disabled={deleteConfirmText !== "DELETE"}
+                              className="bg-destructive"
+                            >
+                              Delete Forever
+                            </AlertDialogAction>
+                          )}
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 </div>
               )}

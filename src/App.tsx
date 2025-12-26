@@ -13,6 +13,10 @@ import Contact from "./pages/Contact";
 import Auth from "./pages/Auth";
 import Portal from "./pages/Portal";
 import PortalOnboarding from "./pages/PortalOnboarding";
+import PortalProfile from "./pages/PortalProfile";
+import PortalSettings from "./pages/PortalSettings";
+import PortalInquiries from "./pages/PortalInquiries";
+import PortalCalendar from "./pages/PortalCalendar";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +38,10 @@ const App = () => (
           <Route path="/auth" element={<Auth />} />
           <Route path="/portal" element={<Portal />} />
           <Route path="/portal/onboarding" element={<PortalOnboarding />} />
+          <Route path="/portal/profile" element={<PortalProfile />} />
+          <Route path="/portal/settings" element={<PortalSettings />} />
+          <Route path="/portal/inquiries" element={<PortalInquiries />} />
+          <Route path="/portal/calendar" element={<PortalCalendar />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
