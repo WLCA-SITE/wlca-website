@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
 
 const navigation = [
   {
@@ -16,7 +17,6 @@ const navigation = [
     href: "/who-we-are",
     children: [
       { name: "Who We Are", href: "/who-we-are" },
-      { name: "Our Story", href: "/the-story" },
     ],
   },
   { name: "Create", href: "/services" },
@@ -27,6 +27,7 @@ const navigation = [
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const { isAuthenticated } = useAuth();
 
   const isActive = (href: string) => location.pathname === href;
 
@@ -115,11 +116,25 @@ export function Header() {
           )}
         </div>
 
-        {/* CTA Button */}
-        <div className="hidden md:block">
-          <Button asChild variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground">
-            <Link to="/contact">Move Mountains</Link>
-          </Button>
+        {/* CTA Buttons */}
+        <div className="hidden md:flex items-center gap-3">
+          {isAuthenticated ? (
+            <Button asChild variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground">
+              <Link to="/portal">
+                <User className="w-4 h-4 mr-2" />
+                Portal
+              </Link>
+            </Button>
+          ) : (
+            <>
+              <Button asChild variant="ghost" className="text-muted-foreground hover:text-foreground">
+                <Link to="/auth">Agent Login</Link>
+              </Button>
+              <Button asChild variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground">
+                <Link to="/contact">Move Mountains</Link>
+              </Button>
+            </>
+          )}
         </div>
 
         {/* Mobile Menu Button */}
