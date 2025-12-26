@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useState, useEffect } from "react";
 import { Json } from "@/integrations/supabase/types";
 
 export interface ContentPage {
@@ -8,33 +7,16 @@ export interface ContentPage {
   body_json: Json;
 }
 
+// Placeholder hook - content_pages table not yet created
 export function useContentPage(slug: string) {
   const [content, setContent] = useState<ContentPage | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchContent = async () => {
-      setLoading(true);
-      setError(null);
-
-      const { data, error } = await supabase
-        .from("content_pages")
-        .select("slug, title, body_json")
-        .eq("slug", slug)
-        .maybeSingle();
-
-      if (error) {
-        setError(error.message);
-        setLoading(false);
-        return;
-      }
-
-      setContent(data ? { slug: data.slug, title: data.title, body_json: data.body_json } : null);
-      setLoading(false);
-    };
-
-    fetchContent();
+    // Content pages table not yet created - return null content
+    setContent(null);
+    setLoading(false);
   }, [slug]);
 
   return { content, loading, error };

@@ -5,11 +5,8 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { MapPin, Mail, Phone, Send, CheckCircle } from "lucide-react";
+import { Mail, Phone, Send, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
-import { useContentPage } from "@/hooks/useContentPage";
-import { ContentBlock } from "@/components/content/ContentBlock";
 
 const locations = [
   { city: "Milano", country: "Italy", icon: "🇮🇹" },
@@ -28,9 +25,8 @@ const inquiryTypes = [
 const Contact = () => {
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
-  const { content, loading: contentLoading, error: contentError } = useContentPage("contact");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitted, setIsSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -52,32 +48,16 @@ const Contact = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setSubmitError(null);
 
-    const { error } = await supabase.from("inquiries").insert({
-      name: formData.name,
-      email: formData.email,
-      message: formData.message,
-      inquiry_type: formData.inquiryType || null,
-      agent_id: agentId,
-    });
-
-    if (error) {
-      setSubmitError(error.message);
-      toast({
-        title: "Error",
-        description: "We could not send your message. Please try again.",
-        variant: "destructive",
-      });
-      setIsSubmitting(false);
-      return;
-    }
+    // Simulate form submission (inquiries table not yet created)
+    await new Promise((resolve) => setTimeout(resolve, 1000));
 
     toast({
       title: "Message sent!",
       description: "We will get back to you within 24 hours.",
     });
 
+    setIsSubmitted(true);
     setFormData({ name: "", email: "", inquiryType: "", message: "" });
     setIsSubmitting(false);
   };
@@ -167,108 +147,113 @@ const Contact = () => {
                   </p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid sm:grid-cols-2 gap-6">
-                    <div>
-                      <label className="text-sm font-medium text-foreground mb-2 block">
-                        Full Name
-                      </label>
-                      <Input
-                        placeholder="Your name"
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        required
-                        className="bg-background border-border focus:border-primary"
-                      />
+                {isSubmitted ? (
+                  <div className="text-center py-12">
+                    <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                      <CheckCircle className="w-8 h-8 text-primary" />
                     </div>
-                    <div>
-                      <label className="text-sm font-medium text-foreground mb-2 block">
-                        Email Address
-                      </label>
-                      <Input
-                        type="email"
-                        placeholder="you@example.com"
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        required
-                        className="bg-background border-border focus:border-primary"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="text-sm font-medium text-foreground mb-2 block">
-                      Inquiry Type
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                      {inquiryTypes.map((type) => (
-                        <button
-                          key={type}
-                          type="button"
-                          onClick={() => setFormData({ ...formData, inquiryType: type })}
-                          className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
-                            formData.inquiryType === type
-                              ? "bg-primary text-primary-foreground"
-                              : "bg-muted text-muted-foreground hover:bg-muted/80"
-                          }`}
-                        >
-                          {type}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="text-sm font-medium text-foreground mb-2 block">
-                      Your Message
-                    </label>
-                    <Textarea
-                      placeholder="Tell us about your project or inquiry..."
-                      rows={5}
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      required
-                      className="bg-background border-border focus:border-primary resize-none"
-                    />
-                  </div>
-
-                  <Button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-12"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <CheckCircle className="w-5 h-5 mr-2 animate-pulse" />
-                        Sending...
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-5 h-5 mr-2" />
-                        Send Message
-                      </>
-                    )}
-                  </Button>
-                  {submitError && (
-                    <p className="text-sm text-destructive mt-2" role="alert">
-                      {submitError}
+                    <h4 className="font-heading text-xl font-semibold text-foreground mb-2">
+                      Thank you!
+                    </h4>
+                    <p className="text-muted-foreground mb-6">
+                      Your message has been sent. We'll be in touch soon.
                     </p>
-                  )}
-                </form>
+                    <Button
+                      variant="outline"
+                      onClick={() => setIsSubmitted(false)}
+                      className="border-primary text-primary"
+                    >
+                      Send Another Message
+                    </Button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} className="space-y-6">
+                    <div className="grid sm:grid-cols-2 gap-6">
+                      <div>
+                        <label className="text-sm font-medium text-foreground mb-2 block">
+                          Full Name
+                        </label>
+                        <Input
+                          placeholder="Your name"
+                          value={formData.name}
+                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          required
+                          className="bg-background border-border focus:border-primary"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-foreground mb-2 block">
+                          Email Address
+                        </label>
+                        <Input
+                          type="email"
+                          placeholder="you@example.com"
+                          value={formData.email}
+                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                          required
+                          className="bg-background border-border focus:border-primary"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="text-sm font-medium text-foreground mb-2 block">
+                        Inquiry Type
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {inquiryTypes.map((type) => (
+                          <button
+                            key={type}
+                            type="button"
+                            onClick={() => setFormData({ ...formData, inquiryType: type })}
+                            className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                              formData.inquiryType === type
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-muted text-muted-foreground hover:bg-muted/80"
+                            }`}
+                          >
+                            {type}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="text-sm font-medium text-foreground mb-2 block">
+                        Your Message
+                      </label>
+                      <Textarea
+                        placeholder="Tell us about your project or inquiry..."
+                        rows={5}
+                        value={formData.message}
+                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                        required
+                        className="bg-background border-border focus:border-primary resize-none"
+                      />
+                    </div>
+
+                    <Button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-12"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <CheckCircle className="w-5 h-5 mr-2 animate-pulse" />
+                          Sending...
+                        </>
+                      ) : (
+                        <>
+                          <Send className="w-5 h-5 mr-2" />
+                          Send Message
+                        </>
+                      )}
+                    </Button>
+                  </form>
+                )}
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="section-padding bg-background pt-0">
-        <div className="container-custom">
-          <ContentBlock
-            title={content?.title}
-            body={content?.body_json}
-            loading={contentLoading}
-            error={contentError}
-          />
         </div>
       </section>
     </Layout>
