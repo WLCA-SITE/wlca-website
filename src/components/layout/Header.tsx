@@ -36,33 +36,11 @@ export function Header() {
       <nav className="container-custom flex items-center justify-between py-4">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-3 group">
-          <div className="relative w-12 h-12">
-            <svg viewBox="0 0 48 48" className="w-full h-full">
-              {/* W shape */}
-              <path
-                d="M4 12 L12 36 L18 20 L24 36 L30 20 L36 36 L44 12"
-                fill="none"
-                stroke="hsl(var(--primary))"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="transition-all duration-300 group-hover:stroke-[hsl(var(--accent))]"
-              />
-              {/* L shape overlay */}
-              <path
-                d="M32 8 L32 28 L44 28"
-                fill="none"
-                stroke="hsl(var(--secondary))"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="transition-all duration-300"
-              />
-            </svg>
-          </div>
-          <span className="text-lg font-heading font-medium text-foreground">
-            West Levy
-          </span>
+          <img
+            src="/logos/logo-on-light.png"
+            alt="West Levy Creative"
+            className="h-12 w-auto transition-opacity duration-300 group-hover:opacity-80"
+          />
         </Link>
 
         {/* Desktop Navigation */}
