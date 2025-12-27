@@ -25,6 +25,14 @@ dist-ssr
 
 # Local environment
 .env
-.env.*
+.env.local
+.env.*.local
 env_bu
 *.env.backup
+!env.example
+
+# Temporary files
+*.csv
+*.tmp
+*.temp
+.DS_Store
