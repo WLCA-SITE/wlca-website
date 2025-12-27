@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Briefcase, Users, Lightbulb, Globe, Heart, TrendingUp, MapPin, Clock, DollarSign } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Layout } from "@/components/layout/Layout";
 
 const benefits = [
   {
@@ -62,7 +63,7 @@ const openings = [
 
 export default function Careers() {
   return (
-    <div className="min-h-screen bg-background">
+    <Layout>
       {/* Hero Section */}
       <section className="section-padding bg-gradient-to-br from-primary/10 via-background to-accent/10 border-b border-border">
         <div className="container-custom">
@@ -250,6 +251,6 @@ export default function Careers() {
           </div>
         </div>
       </section>
-    </div>
+    </Layout>
   );
 }

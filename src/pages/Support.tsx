@@ -17,6 +17,7 @@ import {
   Settings
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Layout } from "@/components/layout/Layout";
 
 const supportCategories = [
   {
@@ -87,7 +88,7 @@ export default function Support() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <Layout>
       {/* Hero Section */}
       <section className="section-padding bg-gradient-to-br from-primary/10 via-background to-accent/10 border-b border-border">
         <div className="container-custom">
@@ -345,6 +346,6 @@ export default function Support() {
           </div>
         </div>
       </section>
-    </div>
+    </Layout>
   );
 }
