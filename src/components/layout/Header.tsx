@@ -37,7 +37,7 @@ export function Header() {
         {/* Logo */}
         <Link to="/" className="flex items-center gap-3 group">
           <img
-            src="/logos/logo-on-light.png"
+            src="/logos/logo-on-dark.png"
             alt="West Levy Creative"
             className="h-12 w-auto transition-opacity duration-300 group-hover:opacity-80"
           />
