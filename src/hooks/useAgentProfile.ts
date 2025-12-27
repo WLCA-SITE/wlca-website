@@ -21,6 +21,26 @@ export interface AgentProfile {
   socials: { id?: string; platform: string; handle: string; url: string }[];
 }
 
+interface AgentProfileQueryResult {
+  id: string;
+  slug: string;
+  first_name: string;
+  last_name: string;
+  role_title: string | null;
+  short_bio: string | null;
+  full_bio: string[] | null;
+  phone: string | null;
+  email: string | null;
+  website: string | null;
+  calendly_url: string | null;
+  contact_email: string | null;
+  portfolio_url: string | null;
+  portfolio_label: string | null;
+  agent_media?: { id?: string; url: string; is_primary?: boolean; sort_order?: number; type?: string }[];
+  agent_sections?: { id?: string; title: string; subtitle: string | null; content: string; sort_order?: number }[];
+  agent_socials?: { id?: string; platform: string; handle: string; url: string }[];
+}
+
 export function useAgentProfile(slug: string | undefined) {
   const [agent, setAgent] = useState<AgentProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -43,10 +63,10 @@ export function useAgentProfile(slug: string | undefined) {
           agent_socials(id, platform, handle, url)
         `)
         .eq("slug", slug)
-        .maybeSingle();
+        .maybeSingle() as { data: AgentProfileQueryResult | null; error: unknown };
 
       if (error) {
-        setError(error.message);
+        setError(error instanceof Error ? error.message : 'Failed to load agent profile');
         setLoading(false);
         return;
       }
@@ -72,9 +92,9 @@ export function useAgentProfile(slug: string | undefined) {
         contact_email: data.contact_email ?? null,
         portfolio_url: data.portfolio_url ?? null,
         portfolio_label: data.portfolio_label ?? null,
-        media: (data as any).agent_media || [],
-        sections: (data as any).agent_sections || [],
-        socials: (data as any).agent_socials || [],
+        media: data.agent_media || [],
+        sections: data.agent_sections || [],
+        socials: data.agent_socials || [],
       });
 
       setLoading(false);

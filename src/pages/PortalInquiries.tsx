@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
@@ -42,13 +42,7 @@ const PortalInquiries = () => {
     }
   }, [authLoading, isAuthenticated, navigate]);
 
-  useEffect(() => {
-    if (user) {
-      fetchInquiries();
-    }
-  }, [user]);
-
-  const fetchInquiries = async () => {
+  const fetchInquiries = useCallback(async () => {
     if (!user) return;
 
     try {
@@ -81,17 +75,23 @@ const PortalInquiries = () => {
       if (inquiriesError) throw inquiriesError;
 
       setInquiries(inquiriesData || []);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error fetching inquiries:", error);
       toast({
         title: "Error loading inquiries",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to load inquiries",
         variant: "destructive",
       });
     } finally {
       setLoading(false);
     }
-  };
+  }, [user, toast, navigate]);
+
+  useEffect(() => {
+    if (user) {
+      fetchInquiries();
+    }
+  }, [user, fetchInquiries]);
 
   const copyProfileLink = () => {
     const link = `${window.location.origin}/team/${profileSlug}`;

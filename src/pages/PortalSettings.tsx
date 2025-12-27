@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
@@ -37,13 +37,7 @@ const PortalSettings = () => {
     }
   }, [authLoading, isAuthenticated, navigate]);
 
-  useEffect(() => {
-    if (user) {
-      fetchSettings();
-    }
-  }, [user]);
-
-  const fetchSettings = async () => {
+  const fetchSettings = useCallback(async () => {
     if (!user) return;
 
     try {
@@ -66,17 +60,23 @@ const PortalSettings = () => {
       setProfileId(data.id);
       setCalendlyUrl(data.calendly_url || "");
       setContactEmail(data.contact_email || "");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error fetching settings:", error);
       toast({
         title: "Error loading settings",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to load settings",
         variant: "destructive",
       });
     } finally {
       setLoading(false);
     }
-  };
+  }, [user, toast, navigate]);
+
+  useEffect(() => {
+    if (user) {
+      fetchSettings();
+    }
+  }, [user, fetchSettings]);
 
   const validateCalendlyUrl = (url: string): boolean => {
     if (!url) return true; // Empty is ok
@@ -114,10 +114,10 @@ const PortalSettings = () => {
         title: "Saved",
         description: "Calendly URL updated successfully.",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error saving",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to save",
         variant: "destructive",
       });
     } finally {
@@ -150,10 +150,10 @@ const PortalSettings = () => {
         title: "Saved",
         description: "Contact email updated successfully.",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error saving",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to save",
         variant: "destructive",
       });
     } finally {

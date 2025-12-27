@@ -212,10 +212,10 @@ const PortalOnboarding = () => {
       }
 
       navigate("/portal");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error",
-        description: error.message || "Failed to create profile. Please try again.",
+        description: error instanceof Error ? error.message : "Failed to create profile. Please try again.",
         variant: "destructive",
       });
     } finally {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
@@ -70,13 +70,7 @@ const PortalProfile = () => {
     }
   }, [authLoading, isAuthenticated, navigate]);
 
-  useEffect(() => {
-    if (user) {
-      fetchProfileData();
-    }
-  }, [user]);
-
-  const fetchProfileData = async () => {
+  const fetchProfileData = useCallback(async () => {
     if (!user) return;
 
     try {
@@ -142,17 +136,23 @@ const PortalProfile = () => {
       if (socialsRes.data) setSocials(socialsRes.data);
       if (sectionsRes.data) setSections(sectionsRes.data);
       if (portfolioRes.data) setPortfolio(portfolioRes.data);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error fetching profile:", error);
       toast({
         title: "Error loading profile",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to load profile",
         variant: "destructive",
       });
     } finally {
       setLoading(false);
     }
-  };
+  }, [user, toast, navigate]);
+
+  useEffect(() => {
+    if (user) {
+      fetchProfileData();
+    }
+  }, [user, fetchProfileData]);
 
   const calculateCompleteness = () => {
     let filledFields = 0;
@@ -217,10 +217,10 @@ const PortalProfile = () => {
       });
 
       fetchProfileData(); // Refresh
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error saving",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to save",
         variant: "destructive",
       });
     } finally {
@@ -248,10 +248,10 @@ const PortalProfile = () => {
         title: "Saved",
         description: "Bio updated successfully.",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error saving",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to save",
         variant: "destructive",
       });
     } finally {
@@ -284,10 +284,10 @@ const PortalProfile = () => {
         title: "Saved",
         description: "Contact info updated successfully.",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error saving",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to save",
         variant: "destructive",
       });
     } finally {
@@ -330,10 +330,10 @@ const PortalProfile = () => {
       });
 
       await fetchProfileData();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error",
-        description: error.message,
+        description: error instanceof Error ? error.message : "An error occurred",
         variant: "destructive",
       });
     }
@@ -364,10 +364,10 @@ const PortalProfile = () => {
       await fetchProfileData();
       // Update completeness after media state is refreshed
       await updateCompleteness();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error",
-        description: error.message,
+        description: error instanceof Error ? error.message : "An error occurred",
         variant: "destructive",
       });
     }
@@ -396,10 +396,10 @@ const PortalProfile = () => {
       });
 
       fetchProfileData();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error",
-        description: error.message,
+        description: error instanceof Error ? error.message : "An error occurred",
         variant: "destructive",
       });
     }
@@ -423,10 +423,10 @@ const PortalProfile = () => {
       await fetchProfileData();
       // Update completeness after media state is refreshed
       await updateCompleteness();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error",
-        description: error.message,
+        description: error instanceof Error ? error.message : "An error occurred",
         variant: "destructive",
       });
     }

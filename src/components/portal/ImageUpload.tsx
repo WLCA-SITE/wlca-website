@@ -1,4 +1,5 @@
-import { useState, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
+import Cropper, { Area } from "react-easy-crop";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Upload, X, Loader2 } from "lucide-react";
@@ -20,6 +21,9 @@ export function ImageUpload({
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -55,6 +59,9 @@ export function ImageUpload({
     }
 
     setSelectedFile(file);
+    setZoom(1);
+    setCrop({ x: 0, y: 0 });
+    setCroppedAreaPixels(null);
 
     // Create preview
     const reader = new FileReader();
@@ -64,12 +71,54 @@ export function ImageUpload({
     reader.readAsDataURL(file);
   };
 
+  const createImage = (url: string) =>
+    new Promise<HTMLImageElement>((resolve, reject) => {
+      const image = new Image();
+      image.addEventListener("load", () => resolve(image));
+      image.addEventListener("error", (error) => reject(error));
+      image.src = url;
+    });
+
+  const getCroppedBlob = async () => {
+    if (!preview || !croppedAreaPixels || !selectedFile) return selectedFile;
+    const image = await createImage(preview);
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return selectedFile;
+
+    const { width, height, x, y } = croppedAreaPixels;
+    canvas.width = width;
+    canvas.height = height;
+    ctx.drawImage(image, x, y, width, height, 0, 0, width, height);
+
+    return await new Promise<File>((resolve) => {
+      canvas.toBlob(
+        (blob) => {
+          if (blob) {
+            resolve(new File([blob], selectedFile.name, { type: selectedFile.type }));
+          } else {
+            resolve(selectedFile);
+          }
+        },
+        selectedFile.type || "image/jpeg",
+        0.92
+      );
+    });
+  };
+
+  const onCropComplete = useCallback((_: Area, croppedPixels: Area) => {
+    setCroppedAreaPixels(croppedPixels);
+  }, []);
+
   const handleUpload = async () => {
     if (!selectedFile) return;
 
     setUploading(true);
 
     try {
+      const fileToUpload = await getCroppedBlob();
+      const contentType = fileToUpload.type || selectedFile.type || "image/jpeg";
+
       // Create unique filename with timestamp
       const timestamp = Date.now();
       const fileExt = selectedFile.name.split('.').pop();
@@ -78,10 +127,10 @@ export function ImageUpload({
       // Upload to Supabase Storage with metadata for RLS validation
       const { data, error } = await supabase.storage
         .from('agent-images')
-        .upload(fileName, selectedFile, {
+        .upload(fileName, fileToUpload, {
           cacheControl: '3600',
           upsert: false,
-          contentType: selectedFile.type, // Required for RLS policy metadata check
+          contentType, // Required for RLS policy metadata check
         });
 
       if (error) {
@@ -106,11 +155,11 @@ export function ImageUpload({
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Upload error:', error);
       toast({
         title: "Upload failed",
-        description: error.message || "Failed to upload image. Please try again.",
+        description: error instanceof Error ? error.message : "Failed to upload image. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -121,6 +170,8 @@ export function ImageUpload({
   const handleClearPreview = () => {
     setSelectedFile(null);
     setPreview(null);
+    setCrop({ x: 0, y: 0 });
+    setZoom(1);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -184,21 +235,48 @@ export function ImageUpload({
           />
         </div>
       ) : (
-        <div className="relative">
-          <img
-            src={preview}
-            alt="Preview"
-            className="w-full h-64 object-cover rounded-xl border border-border"
-          />
-          <Button
-            variant="destructive"
-            size="icon"
-            className="absolute top-2 right-2"
-            onClick={handleClearPreview}
-            disabled={uploading}
-          >
-            <X className="w-4 h-4" />
-          </Button>
+        <div className="relative space-y-3">
+          <div className="relative w-full h-72 rounded-xl border border-border overflow-hidden">
+            <Cropper
+              image={preview}
+              crop={crop}
+              zoom={zoom}
+              aspect={4 / 5}
+              onCropChange={setCrop}
+              onZoomChange={setZoom}
+              onCropComplete={onCropComplete}
+            />
+          </div>
+          <div className="flex items-center gap-3">
+            <label className="text-sm text-muted-foreground">Zoom</label>
+            <input
+              type="range"
+              min={1}
+              max={3}
+              step={0.05}
+              value={zoom}
+              onChange={(e) => setZoom(Number(e.target.value))}
+              className="w-full accent-primary"
+            />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setZoom(1)}
+              disabled={uploading}
+              aria-label="Reset zoom"
+            >
+              1x
+            </Button>
+            <Button
+              variant="destructive"
+              size="icon"
+              onClick={handleClearPreview}
+              disabled={uploading}
+              aria-label="Clear selection"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
       )}
 

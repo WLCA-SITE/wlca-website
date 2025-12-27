@@ -113,15 +113,15 @@ const Auth = () => {
           description: "You can now access your portal.",
         });
       }
-    } catch (error: any) {
-      let message = error.message;
-      
+    } catch (error: unknown) {
+      let message = error instanceof Error ? error.message : "An error occurred";
+
       if (message.includes("User already registered")) {
         message = "An account with this email already exists. Please sign in.";
       } else if (message.includes("Invalid login credentials")) {
         message = "Invalid email or password. Please try again.";
       }
-      
+
       toast({
         title: "Error",
         description: message,

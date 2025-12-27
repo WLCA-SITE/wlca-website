@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
@@ -29,13 +29,7 @@ const PortalCalendar = () => {
     }
   }, [authLoading, isAuthenticated, navigate]);
 
-  useEffect(() => {
-    if (user) {
-      fetchCalendlyStatus();
-    }
-  }, [user]);
-
-  const fetchCalendlyStatus = async () => {
+  const fetchCalendlyStatus = useCallback(async () => {
     if (!user) return;
 
     try {
@@ -55,17 +49,23 @@ const PortalCalendar = () => {
       }
 
       setCalendlyUrl(data.calendly_url);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error fetching Calendly status:", error);
       toast({
         title: "Error loading status",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to load status",
         variant: "destructive",
       });
     } finally {
       setLoading(false);
     }
-  };
+  }, [user, toast, navigate]);
+
+  useEffect(() => {
+    if (user) {
+      fetchCalendlyStatus();
+    }
+  }, [user, fetchCalendlyStatus]);
 
   if (authLoading || loading) {
     return (

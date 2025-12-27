@@ -128,10 +128,10 @@ const Portal = () => {
       setDeleteStep(0);
       setDeleteConfirmText("");
       fetchAgentProfile(); // Refresh to show no profile state
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error deleting profile",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to delete profile",
         variant: "destructive",
       });
     }

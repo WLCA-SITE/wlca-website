@@ -23,7 +23,7 @@ const renderBody = (body?: Json | null) => {
   }
 
   if (typeof body === "object") {
-    const maybeText = (body as any)?.text;
+    const maybeText = (body as Record<string, unknown>)?.text;
     if (maybeText) {
       return <p className="text-sm text-muted-foreground">{String(maybeText)}</p>;
     }

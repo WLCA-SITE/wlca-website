@@ -19,6 +19,17 @@ export interface AgentSummary {
   media: AgentMedia[];
 }
 
+interface AgentQueryResult {
+  id: string;
+  slug: string;
+  first_name: string;
+  last_name: string;
+  role_title: string | null;
+  short_bio: string | null;
+  is_featured: boolean | null;
+  agent_media?: AgentMedia[];
+}
+
 export function useAgents() {
   const [agents, setAgents] = useState<AgentSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,10 +43,10 @@ export function useAgents() {
         .from("agent_profiles")
         .select("id, slug, first_name, last_name, role_title, short_bio, is_featured, agent_media(url, is_primary, sort_order)")
         .eq("is_published", true)
-        .order("first_name");
+        .order("first_name") as { data: AgentQueryResult[] | null; error: unknown };
 
       if (error) {
-        setError(error.message);
+        setError(error instanceof Error ? error.message : 'Failed to load agents');
         setLoading(false);
         return;
       }
@@ -48,7 +59,7 @@ export function useAgents() {
         role_title: agent.role_title ?? null,
         short_bio: agent.short_bio ?? null,
         is_featured: agent.is_featured ?? false,
-        media: (agent as any).agent_media || [],
+        media: agent.agent_media || [],
       }));
 
       setAgents(mapped);
