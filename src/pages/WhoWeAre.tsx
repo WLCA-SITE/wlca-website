@@ -25,26 +25,114 @@ const WhoWeAre = () => {
   return (
     <Layout>
       {/* Hero */}
-      <section className="relative py-32 bg-card overflow-hidden">
+      <section className="relative py-32 bg-gradient-to-br from-primary/10 via-background to-accent/10 overflow-hidden border-b border-border">
         <div className="absolute inset-0 gradient-glow opacity-40" />
         <div className="container-custom relative z-10 text-center">
-          <h1 className="font-heading text-5xl md:text-6xl lg:text-7xl font-bold">
-            Who <span className="text-primary">We</span> Are
+          <h1 className="font-heading text-5xl md:text-6xl lg:text-7xl font-bold mb-6">
+            We Are <span className="text-gradient">West Levy</span>
           </h1>
+          <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto">
+            A creative agency for those who lead with purpose.
+          </p>
+        </div>
+      </section>
+
+      {/* About Section */}
+      <section className="section-padding bg-background">
+        <div className="container-custom">
+          <div className="max-w-5xl mx-auto">
+            {/* Founder Story */}
+            <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
+              <div>
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
+                  <span className="text-sm font-medium text-primary">Our Founder</span>
+                </div>
+                <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6">
+                  Led by Vision, <br />
+                  <span className="text-gradient">Driven by Purpose</span>
+                </h2>
+                <div className="space-y-4 text-muted-foreground leading-relaxed">
+                  <p>
+                    West Levy Creative was co-founded by <strong className="text-foreground">Heather Wing</strong>,
+                    a strategist recognized among the "Top Women in PR" and an Entrepreneur-featured communications leader.
+                    The agency exists at the intersection of art, analytics, and advocacy.
+                  </p>
+                  <p>
+                    Heather's career began under media visionaries Barry Diller and Dara Khosrowshahi at USA Networks
+                    in 1999—an experience grounding her in strategic planning, digital transformation, and narrative-driven growth.
+                  </p>
+                </div>
+              </div>
+              <div className="relative">
+                <div className="aspect-[4/5] rounded-2xl overflow-hidden border border-border shadow-2xl">
+                  <img
+                    src="/team/heather-wing.jpg"
+                    alt="Heather Wing"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="absolute -bottom-6 -right-6 w-64 h-64 bg-gradient-to-br from-primary/20 to-accent/20 rounded-2xl blur-3xl -z-10" />
+              </div>
+            </div>
+
+            {/* What We Do */}
+            <div className="mb-20">
+              <div className="text-center mb-12">
+                <h2 className="text-3xl md:text-4xl font-heading font-bold mb-4">
+                  What We <span className="text-gradient">Do</span>
+                </h2>
+                <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
+                  West Levy Creative transforms brands through strategic storytelling and guaranteed media visibility
+                </p>
+              </div>
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[
+                  { title: "Strategic Storytelling", description: "Narratives that resonate and drive action" },
+                  { title: "Press-Ready Content", description: "Editorial precision meets creative excellence" },
+                  { title: "Guaranteed Media Visibility", description: "Proven placement across global stages" },
+                  { title: "Narrative Development", description: "Building your brand's authentic voice" },
+                  { title: "Targeted Outreach", description: "Connecting with the audiences that matter" },
+                  { title: "Performance Optimization", description: "Data-driven refinement for maximum impact" }
+                ].map((service, index) => (
+                  <div key={index} className="p-6 rounded-xl border border-border bg-card/50 hover:border-primary/50 transition-all duration-300 group">
+                    <h3 className="font-heading font-semibold mb-2 group-hover:text-primary transition-colors">
+                      {service.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {service.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <p className="text-center text-muted-foreground mt-8 max-w-3xl mx-auto">
+                We build sustained authority, cultural relevance, and measurable influence across global stages.
+              </p>
+            </div>
+
+            {/* Team Description */}
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6">
+                Our <span className="text-gradient">Team</span>
+              </h2>
+              <p className="text-lg text-muted-foreground max-w-4xl mx-auto leading-relaxed">
+                The West Levy Creative team comprises global strategists, journalists, designers, and digital
+                innovators who unite editorial precision with creative intuition. They deliver purpose-driven
+                visibility, high-impact storytelling, and consistent media momentum for brands shaping culture
+                across international markets.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Team Grid */}
-      <section className="section-padding bg-background">
+      <section className="section-padding bg-card/30">
         <div className="container-custom">
-          <SectionHeading
-            eyebrow="West Levy Creative Agency"
-            title="Our"
-            titleAccent="Team"
-            description="The West Levy Creative team brings together global strategists, journalists, designers, and digital innovators."
-            align="center"
-            className="mb-16"
-          />
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/10 border border-secondary/20 mb-6">
+              <span className="text-sm font-medium text-secondary">Meet the Team</span>
+            </div>
+          </div>
 
           {loading && (
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
