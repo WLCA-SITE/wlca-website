@@ -36,30 +36,12 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
           {/* Brand Column */}
           <div className="lg:col-span-1">
-            <Link to="/" className="flex items-center gap-3 mb-6">
-              <div className="relative w-10 h-10">
-                <svg viewBox="0 0 48 48" className="w-full h-full">
-                  <path
-                    d="M4 12 L12 36 L18 20 L24 36 L30 20 L36 36 L44 12"
-                    fill="none"
-                    stroke="hsl(var(--primary))"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M32 8 L32 28 L44 28"
-                    fill="none"
-                    stroke="hsl(var(--secondary))"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-              <span className="text-lg font-heading font-medium text-foreground">
-                West Levy
-              </span>
+            <Link to="/" className="inline-block mb-6">
+              <img
+                src="/logos/logo-on-dark.png"
+                alt="West Levy Creative"
+                className="h-12 w-auto transition-opacity duration-300 hover:opacity-80"
+              />
             </Link>
             <p className="text-sm text-muted-foreground mb-6 max-w-xs">
               We build visibility engines for brands who move culture forward.
