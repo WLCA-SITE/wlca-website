@@ -42,22 +42,22 @@ const WhoWeAre = () => {
         <div className="container-custom">
           <div className="max-w-5xl mx-auto">
             {/* Founder Story */}
-            <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
-              <div>
+            <div className="grid md:grid-cols-2 gap-12 lg:gap-16 items-start md:items-center mb-20">
+              <div className="order-2 md:order-1">
                 {/* Small heading */}
                 <p className="text-sm font-medium tracking-wider text-muted-foreground mb-6 uppercase">
                   We Are West Levy
                 </p>
 
                 {/* Large heading */}
-                <h2 className="text-5xl md:text-6xl lg:text-7xl font-heading font-bold mb-8 leading-none">
+                <h2 className="font-heading font-bold mb-8 leading-none" style={{ fontSize: '2.5rem' }}>
                   CREATIVE<span className="text-primary">AGENCY</span>
                 </h2>
 
                 {/* Tagline */}
-                <p className="text-xl md:text-2xl font-medium text-foreground mb-12 leading-relaxed uppercase tracking-wide">
-                  A Creative Agency<br />
-                  For Those Who Lead With Purpose.
+                <p className="font-medium mb-12 leading-relaxed uppercase tracking-wide" style={{ fontSize: '1.2rem' }}>
+                  <span style={{ color: '#FEFCD7' }}>A Creative Agency</span><br />
+                  <span className="text-foreground">For Those Who Lead With Purpose.</span>
                 </p>
 
                 {/* Body copy */}
@@ -82,13 +82,15 @@ const WhoWeAre = () => {
                   <div className="flex items-center gap-6 flex-wrap">
                     <Link
                       to="/the-story"
-                      className="inline-flex items-center justify-center px-8 py-3 rounded-full border-2 border-primary text-primary font-medium hover:bg-primary hover:text-background transition-all duration-300"
+                      className="inline-flex items-center justify-center px-8 py-3 rounded-full border-2 font-medium hover:bg-[#FEFCD7] hover:text-background transition-all duration-300"
+                      style={{ borderColor: '#FEFCD7', color: '#FEFCD7' }}
                     >
                       The Story
                     </Link>
                     <a
                       href="tel:+13074199230"
-                      className="inline-flex items-center gap-3 text-foreground hover:text-primary transition-colors"
+                      className="inline-flex items-center gap-3 transition-colors hover:opacity-80"
+                      style={{ color: '#FEFCD7' }}
                     >
                       <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
