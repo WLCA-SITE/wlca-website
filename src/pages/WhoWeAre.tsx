@@ -44,24 +44,34 @@ const WhoWeAre = () => {
             {/* Founder Story */}
             <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
               <div>
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
-                  <span className="text-sm font-medium text-primary">Our Founder</span>
-                </div>
-                <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6">
-                  Led by Vision, <br />
-                  <span className="text-gradient">Driven by Purpose</span>
+                <h2 className="text-4xl md:text-5xl font-heading font-bold mb-6 leading-tight">
+                  We Are West Levy<br />
+                  <span className="text-gradient">Creative</span><br />
+                  Agency
                 </h2>
-                <div className="space-y-4 text-muted-foreground leading-relaxed">
+                <p className="text-xl font-medium text-foreground mb-8">
+                  A creative agency<br />
+                  For those who lead with purpose.
+                </p>
+                <div className="space-y-4 text-muted-foreground leading-relaxed mb-8">
                   <p>
-                    West Levy Creative was co-founded by <strong className="text-foreground">Heather Wing</strong>,
-                    a strategist recognized among the "Top Women in PR" and an Entrepreneur-featured communications leader.
-                    The agency exists at the intersection of art, analytics, and advocacy.
+                    Co-founded by <strong className="text-foreground">Heather Wing</strong>, a strategist recognized among the
+                    Top Women in PR and a Entrepreneur-featured communications leader, West Levy Creative exists at the
+                    intersection of art, analytics, and advocacy.
                   </p>
                   <p>
-                    Heather's career began under media visionaries Barry Diller and Dara Khosrowshahi at USA Networks
-                    in 1999—an experience grounding her in strategic planning, digital transformation, and narrative-driven growth.
+                    Heather's career began under the leadership of media visionaries Barry Diller and Dara Khosrowshahi
+                    at USA Networks back in 1999 — an experience that grounded her in strategic planning, digital
+                    transformation, and the power of narrative-driven growth.
                   </p>
                 </div>
+                <Link
+                  to="/the-story"
+                  className="inline-flex items-center gap-2 text-primary font-medium hover:gap-3 transition-all duration-300 group"
+                >
+                  Down the rabbit hole
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </Link>
               </div>
               <div className="relative">
                 <div className="aspect-[4/5] rounded-2xl overflow-hidden border border-border shadow-2xl">
