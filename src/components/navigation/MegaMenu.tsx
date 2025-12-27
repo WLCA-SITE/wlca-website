@@ -107,8 +107,9 @@ export function MegaMenu() {
 
               {/* Services Dropdown */}
               {activeMenu === "services" && (
-                <div className="absolute top-full left-0 mt-2 w-[600px] bg-card/95 backdrop-blur-xl border border-border rounded-2xl shadow-2xl animate-fade-in overflow-hidden">
-                  <div className="p-8">
+                <div className="absolute top-full left-0 pt-2 w-[600px] animate-fade-in">
+                  <div className="bg-card/95 backdrop-blur-xl border border-border rounded-2xl shadow-2xl overflow-hidden">
+                    <div className="p-8">
                     <div className="grid grid-cols-1 gap-4 mb-6">
                       {services.map((service, index) => {
                         const Icon = service.icon;
@@ -146,6 +147,7 @@ export function MegaMenu() {
                       View All Services
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </Link>
+                    </div>
                   </div>
                 </div>
               )}
@@ -174,8 +176,9 @@ export function MegaMenu() {
 
               {/* Discover Dropdown */}
               {activeMenu === "discover" && (
-                <div className="absolute top-full left-0 mt-2 w-[500px] bg-card/95 backdrop-blur-xl border border-border rounded-2xl shadow-2xl animate-fade-in overflow-hidden">
-                  <div className="p-6">
+                <div className="absolute top-full left-0 pt-2 w-[500px] animate-fade-in">
+                  <div className="bg-card/95 backdrop-blur-xl border border-border rounded-2xl shadow-2xl overflow-hidden">
+                    <div className="p-6">
                     <div className="grid grid-cols-2 gap-3">
                       {quickLinks.map((link, index) => {
                         const Icon = link.icon;
@@ -194,6 +197,7 @@ export function MegaMenu() {
                           </Link>
                         );
                       })}
+                    </div>
                     </div>
                   </div>
                 </div>
