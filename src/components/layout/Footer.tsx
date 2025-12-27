@@ -8,11 +8,11 @@ const footerLinks = {
     { name: "Services", href: "/services" },
     { name: "Case Studies", href: "/case-studies" },
   ],
-  team: [
-    { name: "Heather Wing", href: "/team/heather-wing" },
-    { name: "Ingrid De La Mare Kenny", href: "/team/ingrid-de-la-mare-kenny" },
-    { name: "Marklen Kennedy", href: "/team/marklen-kennedy" },
-    { name: "Jill Keller", href: "/team/jill-keller" },
+  quickLinks: [
+    { name: "Rewards Program", href: "/rewards" },
+    { name: "Job Board", href: "/careers" },
+    { name: "Submit a Ticket", href: "/support" },
+    { name: "Hire Us!", href: "/contact" },
   ],
   legal: [
     { name: "Privacy Policy", href: "/privacy" },
@@ -103,13 +103,13 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Team Links */}
+          {/* Quick Links */}
           <div>
             <h4 className="font-heading font-semibold text-foreground mb-4">
-              Our Team
+              Quick Links
             </h4>
             <ul className="space-y-3">
-              {footerLinks.team.map((link) => (
+              {footerLinks.quickLinks.map((link) => (
                 <li key={link.name}>
                   <Link
                     to={link.href}
