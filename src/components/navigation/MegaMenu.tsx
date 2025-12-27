@@ -5,35 +5,111 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 
-const services = [
+// WE - About us
+const weLinks = [
+  {
+    icon: Users,
+    title: "Who We Are",
+    description: "Meet the minds behind the magic",
+    href: "/who-we-are",
+    color: "from-primary to-accent"
+  },
   {
     icon: Sparkles,
-    title: "Brand Strategy",
-    description: "Build a foundation that resonates",
+    title: "Our Story",
+    description: "How we became culture movers",
+    href: "/the-story",
+    color: "from-secondary to-primary"
+  },
+  {
+    icon: Briefcase,
+    title: "Careers",
+    description: "Join our creative revolution",
+    href: "/careers",
+    color: "from-accent to-secondary"
+  }
+];
+
+// CREATE - Services
+const createLinks = [
+  {
+    icon: Sparkles,
+    title: "All Services",
+    description: "Explore our full creative arsenal",
     href: "/services",
     color: "from-primary to-accent"
   },
   {
     icon: Rocket,
-    title: "Digital Marketing",
-    description: "Amplify your message everywhere",
-    href: "/services",
+    title: "Brand Strategy",
+    description: "Build a foundation that resonates",
+    href: "/services#strategy",
     color: "from-secondary to-primary"
   },
   {
     icon: Star,
-    title: "Creative Production",
-    description: "Content that captivates",
-    href: "/services",
+    title: "Digital Marketing",
+    description: "Amplify your message everywhere",
+    href: "/services#marketing",
     color: "from-accent to-secondary"
+  },
+  {
+    icon: Sparkles,
+    title: "Creative Production",
+    description: "Content that captivates and converts",
+    href: "/services#production",
+    color: "from-primary to-secondary"
   }
 ];
 
-const quickLinks = [
-  { icon: Users, name: "Who We Are", href: "/who-we-are" },
-  { icon: Briefcase, name: "Case Studies", href: "/case-studies" },
-  { icon: Gift, name: "Rewards Program", href: "/rewards" },
-  { icon: LifeBuoy, name: "Support", href: "/support" }
+// IMPACT - Case studies and results
+const impactLinks = [
+  {
+    icon: Star,
+    title: "Case Studies",
+    description: "See our work in action",
+    href: "/case-studies",
+    color: "from-primary to-accent"
+  },
+  {
+    icon: Users,
+    title: "Client Success",
+    description: "Stories of transformation",
+    href: "/case-studies",
+    color: "from-secondary to-primary"
+  }
+];
+
+// TOGETHER - Contact and engagement
+const togetherLinks = [
+  {
+    icon: Mail,
+    title: "Get In Touch",
+    description: "Start the conversation",
+    href: "/contact",
+    color: "from-primary to-accent"
+  },
+  {
+    icon: Users,
+    title: "Our Locations",
+    description: "Global presence, local impact",
+    href: "/contact#locations",
+    color: "from-secondary to-primary"
+  },
+  {
+    icon: Gift,
+    title: "Rewards Program",
+    description: "Refer and earn exclusive perks",
+    href: "/rewards",
+    color: "from-accent to-secondary"
+  },
+  {
+    icon: LifeBuoy,
+    title: "Support",
+    description: "We're here to help you succeed",
+    href: "/support",
+    color: "from-primary to-secondary"
+  }
 ];
 
 export function MegaMenu() {
@@ -84,159 +160,252 @@ export function MegaMenu() {
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center gap-1">
-            {/* Services Mega Menu */}
+            {/* WE Mega Menu */}
             <div
               className="relative"
-              onMouseEnter={() => setActiveMenu("services")}
+              onMouseEnter={() => setActiveMenu("we")}
               onMouseLeave={() => setActiveMenu(null)}
             >
               <button
                 className={cn(
                   "px-4 py-2 text-sm font-medium transition-all duration-200 rounded-lg relative group",
-                  activeMenu === "services" || isActive("/services")
+                  activeMenu === "we" || isActive("/who-we-are")
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                We
+                <span className={cn(
+                  "absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-primary to-accent transition-all duration-300",
+                  activeMenu === "we" || isActive("/who-we-are") ? "w-full" : "w-0 group-hover:w-full"
+                )} />
+              </button>
+
+              {/* WE Dropdown */}
+              {activeMenu === "we" && (
+                <div className="absolute top-full left-0 pt-2 w-[600px] animate-fade-in">
+                  <div className="bg-card/95 backdrop-blur-xl border border-border rounded-2xl shadow-2xl overflow-hidden">
+                    <div className="p-8">
+                      <div className="grid grid-cols-1 gap-4">
+                        {weLinks.map((link, index) => {
+                          const Icon = link.icon;
+                          return (
+                            <Link
+                              key={index}
+                              to={link.href}
+                              className="group p-4 rounded-xl border border-border/50 hover:border-primary/50 bg-card/50 hover:bg-gradient-to-br hover:from-primary/5 hover:to-accent/5 transition-all duration-300"
+                            >
+                              <div className="flex items-start gap-4">
+                                <div className={cn(
+                                  "w-12 h-12 rounded-xl bg-gradient-to-br flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform",
+                                  link.color
+                                )}>
+                                  <Icon className="w-6 h-6 text-background" />
+                                </div>
+                                <div className="flex-1">
+                                  <h3 className="font-heading font-semibold mb-1 group-hover:text-primary transition-colors">
+                                    {link.title}
+                                  </h3>
+                                  <p className="text-sm text-muted-foreground">
+                                    {link.description}
+                                  </p>
+                                </div>
+                                <ArrowRight className="w-5 h-5 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* CREATE Mega Menu */}
+            <div
+              className="relative"
+              onMouseEnter={() => setActiveMenu("create")}
+              onMouseLeave={() => setActiveMenu(null)}
+            >
+              <button
+                className={cn(
+                  "px-4 py-2 text-sm font-medium transition-all duration-200 rounded-lg relative group",
+                  activeMenu === "create" || isActive("/services")
                     ? "text-primary"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 Create
                 <span className={cn(
-                  "absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-primary to-accent transition-all duration-300",
-                  activeMenu === "services" || isActive("/services") ? "w-full" : "w-0 group-hover:w-full"
+                  "absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-secondary to-accent transition-all duration-300",
+                  activeMenu === "create" || isActive("/services") ? "w-full" : "w-0 group-hover:w-full"
                 )} />
               </button>
 
-              {/* Services Dropdown */}
-              {activeMenu === "services" && (
+              {/* CREATE Dropdown */}
+              {activeMenu === "create" && (
                 <div className="absolute top-full left-0 pt-2 w-[600px] animate-fade-in">
                   <div className="bg-card/95 backdrop-blur-xl border border-border rounded-2xl shadow-2xl overflow-hidden">
                     <div className="p-8">
-                    <div className="grid grid-cols-1 gap-4 mb-6">
-                      {services.map((service, index) => {
-                        const Icon = service.icon;
-                        return (
-                          <Link
-                            key={index}
-                            to={service.href}
-                            className="group p-4 rounded-xl border border-border/50 hover:border-primary/50 bg-card/50 hover:bg-gradient-to-br hover:from-primary/5 hover:to-accent/5 transition-all duration-300"
-                          >
-                            <div className="flex items-start gap-4">
-                              <div className={cn(
-                                "w-12 h-12 rounded-xl bg-gradient-to-br flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform",
-                                service.color
-                              )}>
-                                <Icon className="w-6 h-6 text-background" />
+                      <div className="grid grid-cols-1 gap-4">
+                        {createLinks.map((link, index) => {
+                          const Icon = link.icon;
+                          return (
+                            <Link
+                              key={index}
+                              to={link.href}
+                              className="group p-4 rounded-xl border border-border/50 hover:border-secondary/50 bg-card/50 hover:bg-gradient-to-br hover:from-secondary/5 hover:to-accent/5 transition-all duration-300"
+                            >
+                              <div className="flex items-start gap-4">
+                                <div className={cn(
+                                  "w-12 h-12 rounded-xl bg-gradient-to-br flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform",
+                                  link.color
+                                )}>
+                                  <Icon className="w-6 h-6 text-background" />
+                                </div>
+                                <div className="flex-1">
+                                  <h3 className="font-heading font-semibold mb-1 group-hover:text-secondary transition-colors">
+                                    {link.title}
+                                  </h3>
+                                  <p className="text-sm text-muted-foreground">
+                                    {link.description}
+                                  </p>
+                                </div>
+                                <ArrowRight className="w-5 h-5 text-secondary opacity-0 group-hover:opacity-100 transition-opacity" />
                               </div>
-                              <div className="flex-1">
-                                <h3 className="font-heading font-semibold mb-1 group-hover:text-primary transition-colors">
-                                  {service.title}
-                                </h3>
-                                <p className="text-sm text-muted-foreground">
-                                  {service.description}
-                                </p>
-                              </div>
-                              <ArrowRight className="w-5 h-5 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
-                            </div>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                    <Link
-                      to="/services"
-                      className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-gradient-to-r from-primary to-accent text-background rounded-xl font-medium hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 group"
-                    >
-                      View All Services
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </Link>
+                            </Link>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Discover Mega Menu */}
+            {/* IMPACT Mega Menu */}
             <div
               className="relative"
-              onMouseEnter={() => setActiveMenu("discover")}
+              onMouseEnter={() => setActiveMenu("impact")}
               onMouseLeave={() => setActiveMenu(null)}
             >
               <button
                 className={cn(
                   "px-4 py-2 text-sm font-medium transition-all duration-200 rounded-lg relative group",
-                  activeMenu === "discover"
+                  activeMenu === "impact" || isActive("/case-studies")
                     ? "text-primary"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                Discover
+                Impact
                 <span className={cn(
-                  "absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-secondary to-accent transition-all duration-300",
-                  activeMenu === "discover" ? "w-full" : "w-0 group-hover:w-full"
+                  "absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-accent to-secondary transition-all duration-300",
+                  activeMenu === "impact" || isActive("/case-studies") ? "w-full" : "w-0 group-hover:w-full"
                 )} />
               </button>
 
-              {/* Discover Dropdown */}
-              {activeMenu === "discover" && (
+              {/* IMPACT Dropdown */}
+              {activeMenu === "impact" && (
                 <div className="absolute top-full left-0 pt-2 w-[500px] animate-fade-in">
                   <div className="bg-card/95 backdrop-blur-xl border border-border rounded-2xl shadow-2xl overflow-hidden">
                     <div className="p-6">
-                    <div className="grid grid-cols-2 gap-3">
-                      {quickLinks.map((link, index) => {
-                        const Icon = link.icon;
-                        return (
-                          <Link
-                            key={index}
-                            to={link.href}
-                            className="group flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:border-secondary/50 hover:bg-gradient-to-br hover:from-secondary/5 hover:to-accent/5 transition-all duration-300"
-                          >
-                            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-secondary to-accent flex items-center justify-center group-hover:scale-110 transition-transform">
-                              <Icon className="w-5 h-5 text-background" />
-                            </div>
-                            <span className="text-sm font-medium group-hover:text-secondary transition-colors">
-                              {link.name}
-                            </span>
-                          </Link>
-                        );
-                      })}
-                    </div>
+                      <div className="grid grid-cols-1 gap-4">
+                        {impactLinks.map((link, index) => {
+                          const Icon = link.icon;
+                          return (
+                            <Link
+                              key={index}
+                              to={link.href}
+                              className="group p-4 rounded-xl border border-border/50 hover:border-accent/50 bg-card/50 hover:bg-gradient-to-br hover:from-accent/5 hover:to-secondary/5 transition-all duration-300"
+                            >
+                              <div className="flex items-start gap-4">
+                                <div className={cn(
+                                  "w-12 h-12 rounded-xl bg-gradient-to-br flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform",
+                                  link.color
+                                )}>
+                                  <Icon className="w-6 h-6 text-background" />
+                                </div>
+                                <div className="flex-1">
+                                  <h3 className="font-heading font-semibold mb-1 group-hover:text-accent transition-colors">
+                                    {link.title}
+                                  </h3>
+                                  <p className="text-sm text-muted-foreground">
+                                    {link.description}
+                                  </p>
+                                </div>
+                                <ArrowRight className="w-5 h-5 text-accent opacity-0 group-hover:opacity-100 transition-opacity" />
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Impact (Case Studies) */}
-            <Link
-              to="/case-studies"
-              className={cn(
-                "px-4 py-2 text-sm font-medium transition-all duration-200 rounded-lg relative group",
-                isActive("/case-studies")
-                  ? "text-primary"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
+            {/* TOGETHER Mega Menu */}
+            <div
+              className="relative"
+              onMouseEnter={() => setActiveMenu("together")}
+              onMouseLeave={() => setActiveMenu(null)}
             >
-              Impact
-              <span className={cn(
-                "absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-accent to-secondary transition-all duration-300",
-                isActive("/case-studies") ? "w-full" : "w-0 group-hover:w-full"
-              )} />
-            </Link>
+              <button
+                className={cn(
+                  "px-4 py-2 text-sm font-medium transition-all duration-200 rounded-lg relative group",
+                  activeMenu === "together" || isActive("/contact")
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                Together
+                <span className={cn(
+                  "absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-primary to-secondary transition-all duration-300",
+                  activeMenu === "together" || isActive("/contact") ? "w-full" : "w-0 group-hover:w-full"
+                )} />
+              </button>
 
-            {/* Careers */}
-            <Link
-              to="/careers"
-              className={cn(
-                "px-4 py-2 text-sm font-medium transition-all duration-200 rounded-lg relative group",
-                isActive("/careers")
-                  ? "text-primary"
-                  : "text-muted-foreground hover:text-foreground"
+              {/* TOGETHER Dropdown */}
+              {activeMenu === "together" && (
+                <div className="absolute top-full left-0 pt-2 w-[600px] animate-fade-in">
+                  <div className="bg-card/95 backdrop-blur-xl border border-border rounded-2xl shadow-2xl overflow-hidden">
+                    <div className="p-8">
+                      <div className="grid grid-cols-2 gap-4">
+                        {togetherLinks.map((link, index) => {
+                          const Icon = link.icon;
+                          return (
+                            <Link
+                              key={index}
+                              to={link.href}
+                              className="group p-4 rounded-xl border border-border/50 hover:border-primary/50 bg-card/50 hover:bg-gradient-to-br hover:from-primary/5 hover:to-accent/5 transition-all duration-300"
+                            >
+                              <div className="flex items-center gap-3">
+                                <div className={cn(
+                                  "w-10 h-10 rounded-lg bg-gradient-to-br flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform",
+                                  link.color
+                                )}>
+                                  <Icon className="w-5 h-5 text-background" />
+                                </div>
+                                <div className="flex-1">
+                                  <h3 className="font-heading text-sm font-semibold mb-0.5 group-hover:text-primary transition-colors">
+                                    {link.title}
+                                  </h3>
+                                  <p className="text-xs text-muted-foreground">
+                                    {link.description}
+                                  </p>
+                                </div>
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
               )}
-            >
-              Careers
-              <span className={cn(
-                "absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-primary to-secondary transition-all duration-300",
-                isActive("/careers") ? "w-full" : "w-0 group-hover:w-full"
-              )} />
-            </Link>
+            </div>
           </div>
 
           {/* CTA Buttons */}
@@ -274,24 +443,24 @@ export function MegaMenu() {
         {isOpen && (
           <div className="lg:hidden absolute top-full left-0 right-0 bg-background/98 backdrop-blur-xl border-b border-border animate-fade-in">
             <div className="container-custom py-6 space-y-6">
-              {/* Services */}
+              {/* WE */}
               <div>
-                <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-3">Services</p>
+                <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-3">We</p>
                 <div className="space-y-2">
-                  {services.map((service, index) => {
-                    const Icon = service.icon;
+                  {weLinks.map((link, index) => {
+                    const Icon = link.icon;
                     return (
                       <Link
                         key={index}
-                        to={service.href}
+                        to={link.href}
                         className="flex items-center gap-3 p-3 rounded-lg hover:bg-card transition-colors"
                       >
-                        <div className={cn("w-10 h-10 rounded-lg bg-gradient-to-br flex items-center justify-center", service.color)}>
+                        <div className={cn("w-10 h-10 rounded-lg bg-gradient-to-br flex items-center justify-center", link.color)}>
                           <Icon className="w-5 h-5 text-background" />
                         </div>
                         <div>
-                          <p className="font-medium text-sm">{service.title}</p>
-                          <p className="text-xs text-muted-foreground">{service.description}</p>
+                          <p className="font-medium text-sm">{link.title}</p>
+                          <p className="text-xs text-muted-foreground">{link.description}</p>
                         </div>
                       </Link>
                     );
@@ -299,11 +468,61 @@ export function MegaMenu() {
                 </div>
               </div>
 
-              {/* Quick Links */}
+              {/* CREATE */}
               <div>
-                <p className="text-xs font-semibold text-secondary uppercase tracking-wider mb-3">Quick Links</p>
+                <p className="text-xs font-semibold text-secondary uppercase tracking-wider mb-3">Create</p>
+                <div className="space-y-2">
+                  {createLinks.map((link, index) => {
+                    const Icon = link.icon;
+                    return (
+                      <Link
+                        key={index}
+                        to={link.href}
+                        className="flex items-center gap-3 p-3 rounded-lg hover:bg-card transition-colors"
+                      >
+                        <div className={cn("w-10 h-10 rounded-lg bg-gradient-to-br flex items-center justify-center", link.color)}>
+                          <Icon className="w-5 h-5 text-background" />
+                        </div>
+                        <div>
+                          <p className="font-medium text-sm">{link.title}</p>
+                          <p className="text-xs text-muted-foreground">{link.description}</p>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* IMPACT */}
+              <div>
+                <p className="text-xs font-semibold text-accent uppercase tracking-wider mb-3">Impact</p>
+                <div className="space-y-2">
+                  {impactLinks.map((link, index) => {
+                    const Icon = link.icon;
+                    return (
+                      <Link
+                        key={index}
+                        to={link.href}
+                        className="flex items-center gap-3 p-3 rounded-lg hover:bg-card transition-colors"
+                      >
+                        <div className={cn("w-10 h-10 rounded-lg bg-gradient-to-br flex items-center justify-center", link.color)}>
+                          <Icon className="w-5 h-5 text-background" />
+                        </div>
+                        <div>
+                          <p className="font-medium text-sm">{link.title}</p>
+                          <p className="text-xs text-muted-foreground">{link.description}</p>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* TOGETHER */}
+              <div>
+                <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-3">Together</p>
                 <div className="grid grid-cols-2 gap-2">
-                  {quickLinks.map((link, index) => {
+                  {togetherLinks.map((link, index) => {
                     const Icon = link.icon;
                     return (
                       <Link
@@ -311,8 +530,8 @@ export function MegaMenu() {
                         to={link.href}
                         className="flex items-center gap-2 p-3 rounded-lg hover:bg-card transition-colors"
                       >
-                        <Icon className="w-4 h-4 text-secondary" />
-                        <span className="text-sm font-medium">{link.name}</span>
+                        <Icon className="w-4 h-4 text-primary" />
+                        <span className="text-sm font-medium">{link.title}</span>
                       </Link>
                     );
                   })}
@@ -321,18 +540,6 @@ export function MegaMenu() {
 
               {/* Mobile CTA */}
               <div className="space-y-3 pt-4 border-t border-border">
-                <Link
-                  to="/case-studies"
-                  className="block px-4 py-2 text-center rounded-lg border border-border hover:border-accent transition-colors"
-                >
-                  View Our Impact
-                </Link>
-                <Link
-                  to="/careers"
-                  className="block px-4 py-2 text-center rounded-lg border border-border hover:border-primary transition-colors"
-                >
-                  Join Our Team
-                </Link>
                 <Link
                   to="/contact"
                   className="block px-4 py-3 text-center rounded-lg bg-gradient-to-r from-primary to-accent text-background font-medium"
