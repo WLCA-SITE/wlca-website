@@ -44,16 +44,24 @@ const WhoWeAre = () => {
             {/* Founder Story */}
             <div className="grid md:grid-cols-2 gap-12 items-center mb-20">
               <div>
-                <h2 className="text-4xl md:text-5xl font-heading font-bold mb-6 leading-tight">
-                  We Are West Levy<br />
-                  <span className="text-gradient">Creative</span><br />
-                  Agency
-                </h2>
-                <p className="text-xl font-medium text-foreground mb-8">
-                  A creative agency<br />
-                  For those who lead with purpose.
+                {/* Small heading */}
+                <p className="text-sm font-medium tracking-wider text-muted-foreground mb-6 uppercase">
+                  We Are West Levy
                 </p>
-                <div className="space-y-4 text-muted-foreground leading-relaxed mb-8">
+
+                {/* Large heading */}
+                <h2 className="text-5xl md:text-6xl lg:text-7xl font-heading font-bold mb-8 leading-none">
+                  CREATIVE<span className="text-primary">AGENCY</span>
+                </h2>
+
+                {/* Tagline */}
+                <p className="text-xl md:text-2xl font-medium text-foreground mb-12 leading-relaxed uppercase tracking-wide">
+                  A Creative Agency<br />
+                  For Those Who Lead With Purpose.
+                </p>
+
+                {/* Body copy */}
+                <div className="space-y-6 text-base text-muted-foreground leading-relaxed mb-12">
                   <p>
                     Co-founded by <strong className="text-foreground">Heather Wing</strong>, a strategist recognized among the
                     Top Women in PR and a Entrepreneur-featured communications leader, West Levy Creative exists at the
@@ -65,13 +73,30 @@ const WhoWeAre = () => {
                     transformation, and the power of narrative-driven growth.
                   </p>
                 </div>
-                <Link
-                  to="/the-story"
-                  className="inline-flex items-center gap-2 text-primary font-medium hover:gap-3 transition-all duration-300 group"
-                >
-                  Down the rabbit hole
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </Link>
+
+                {/* Down the rabbit hole section */}
+                <div>
+                  <h3 className="text-xl font-heading font-bold uppercase tracking-wider mb-6">
+                    Down The Rabbit Hole
+                  </h3>
+                  <div className="flex items-center gap-6 flex-wrap">
+                    <Link
+                      to="/the-story"
+                      className="inline-flex items-center justify-center px-8 py-3 rounded-full border-2 border-primary text-primary font-medium hover:bg-primary hover:text-background transition-all duration-300"
+                    >
+                      The Story
+                    </Link>
+                    <a
+                      href="tel:+13074199230"
+                      className="inline-flex items-center gap-3 text-foreground hover:text-primary transition-colors"
+                    >
+                      <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                      </svg>
+                      <span className="font-medium">+1 (307) 419-9230</span>
+                    </a>
+                  </div>
+                </div>
               </div>
               <div className="relative">
                 <div className="aspect-[4/5] rounded-2xl overflow-hidden border border-border shadow-2xl">
