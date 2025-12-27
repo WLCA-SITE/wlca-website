@@ -10,6 +10,9 @@ import Services from "./pages/Services";
 import CaseStudies from "./pages/CaseStudies";
 import CaseStudyDetail from "./pages/CaseStudyDetail";
 import Contact from "./pages/Contact";
+import Rewards from "./pages/Rewards";
+import Careers from "./pages/Careers";
+import Support from "./pages/Support";
 import Auth from "./pages/Auth";
 import Portal from "./pages/Portal";
 import PortalOnboarding from "./pages/PortalOnboarding";
@@ -35,6 +38,9 @@ const App = () => (
           <Route path="/case-studies" element={<CaseStudies />} />
           <Route path="/case-studies/:slug" element={<CaseStudyDetail />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/rewards" element={<Rewards />} />
+          <Route path="/careers" element={<Careers />} />
+          <Route path="/support" element={<Support />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/portal" element={<Portal />} />
           <Route path="/portal/onboarding" element={<PortalOnboarding />} />
