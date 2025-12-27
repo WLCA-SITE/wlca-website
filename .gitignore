@@ -36,3 +36,4 @@ env_bu
 *.tmp
 *.temp
 .DS_Store
+public/Screenshot*.png
