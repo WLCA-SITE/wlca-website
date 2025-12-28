@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { homeCopy } from "@/data/home";
-import { Button } from "@/components/ui/button";
 
 export function HomeSections() {
   return (
@@ -55,9 +54,12 @@ export function HomeSections() {
             {homeCopy.partnerships.body}
           </p>
           <div className="animate-fade-up delay-300">
-            <Button asChild size="lg" className="hover:opacity-80 transition-opacity">
-              <Link to={homeCopy.partnerships.ctaHref}>{homeCopy.partnerships.ctaLabel}</Link>
-            </Button>
+            <Link
+              to={homeCopy.partnerships.ctaHref}
+              className="inline-flex items-center justify-center px-8 py-3 rounded-full border-2 border-primary text-primary font-medium hover:bg-primary hover:text-background transition-all duration-300"
+            >
+              {homeCopy.partnerships.ctaLabel}
+            </Link>
           </div>
         </div>
       </section>

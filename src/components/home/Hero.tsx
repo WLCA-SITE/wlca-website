@@ -11,11 +11,11 @@ export function Hero() {
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat animate-image-reveal"
           style={{
-            backgroundImage: `url('/images/hero-heather.jpg')`,
+            backgroundImage: `url('/images/hero-editorial.jpg')`,
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-background/70" />
-        <div className="absolute inset-0 gradient-hero opacity-40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/95 to-background/80" />
+        <div className="absolute inset-0 gradient-hero opacity-30" />
       </div>
 
       {/* Content */}
@@ -39,16 +39,13 @@ export function Hero() {
 
           {/* CTA */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start animate-fade-up delay-300">
-            <Button
-              asChild
-              size="lg"
-              className="bg-primary text-primary-foreground hover:opacity-80 transition-opacity text-base px-8 py-6"
+            <Link
+              to={homeCopy.hero.ctaHref}
+              className="inline-flex items-center justify-center px-8 py-3 rounded-full border-2 border-primary text-primary font-medium hover:bg-primary hover:text-background transition-all duration-300"
             >
-              <Link to={homeCopy.hero.ctaHref}>
-                {homeCopy.hero.ctaLabel}
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Link>
-            </Button>
+              {homeCopy.hero.ctaLabel}
+              <ArrowRight className="ml-2 w-5 h-5" />
+            </Link>
           </div>
         </div>
       </div>
