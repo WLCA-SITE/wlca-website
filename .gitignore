@@ -41,3 +41,7 @@ public/Screenshot*.png
 # Documentation and setup prompts (optional - remove if you want to commit these)
 CHATGPT_*.md
 *_PROMPT.md
+
+# Archive files
+*.zip
+Archive.zip

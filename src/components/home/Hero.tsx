@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import { homeCopy } from "@/data/home";
 
 export function Hero() {
   return (
@@ -20,42 +21,32 @@ export function Hero() {
       {/* Content */}
       <div className="relative z-10 container-custom text-center md:text-left">
         <div className="max-w-4xl">
-          {/* Eyebrow */}
-          <span className="inline-block text-sm md:text-base font-medium tracking-[0.2em] uppercase text-muted-foreground mb-6 animate-fade-up">
-            Where Creativity
-          </span>
-
           {/* Main Headline */}
-          <h1 className="font-heading text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold leading-[1.1] mb-6 animate-fade-up delay-100">
-            <span className="text-foreground">Becomes</span>
-            <br />
-            <span className="text-gradient">Identity</span>
+          <h1 className="font-heading text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.1] mb-6 animate-fade-up delay-100">
+            {homeCopy.hero.h1}
           </h1>
 
           {/* Subheadline */}
-          <p className="text-lg md:text-xl lg:text-2xl text-muted-foreground max-w-2xl mb-10 animate-fade-up delay-200">
-            We build visibility engines for brands who move culture forward.
+          <h2 className="text-lg md:text-xl lg:text-2xl text-muted-foreground max-w-2xl mb-6 animate-fade-up delay-200">
+            {homeCopy.hero.h2}
+          </h2>
+
+          {/* Body Paragraph */}
+          <p className="text-base md:text-lg text-muted-foreground max-w-2xl mb-10 animate-fade-up delay-250">
+            {homeCopy.hero.body}
           </p>
 
-          {/* CTAs */}
+          {/* CTA */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start animate-fade-up delay-300">
             <Button
               asChild
               size="lg"
-              className="bg-primary text-primary-foreground hover:bg-primary/90 text-base px-8 py-6"
+              className="bg-primary text-primary-foreground hover:opacity-80 transition-opacity text-base px-8 py-6"
             >
-              <Link to="/contact">
-                Move Mountains
+              <Link to={homeCopy.hero.ctaHref}>
+                {homeCopy.hero.ctaLabel}
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="border-border text-foreground hover:bg-muted text-base px-8 py-6"
-            >
-              <Link to="/the-story">The Story</Link>
             </Button>
           </div>
         </div>

@@ -1,9 +1,41 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, ArrowRight, Sparkles, Rocket, Users, Briefcase, Star, Gift, LifeBuoy, Mail } from "lucide-react";
+import { Menu, X, ArrowRight, Sparkles, Rocket, Users, Briefcase, Star, Gift, LifeBuoy, Mail, Home as HomeIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
+
+// HOME - Anchor links to homepage sections
+const homeLinks = [
+  {
+    icon: Sparkles,
+    title: "Our Philosophy",
+    description: "Connection is the catalyst",
+    href: "/#philosophy",
+    color: "from-primary to-accent"
+  },
+  {
+    icon: Star,
+    title: "Signature Partnerships",
+    description: "Dynamic visibility programs",
+    href: "/#partnerships",
+    color: "from-secondary to-primary"
+  },
+  {
+    icon: Rocket,
+    title: "The West Levy Standard",
+    description: "Precision, authenticity, momentum",
+    href: "/#standard",
+    color: "from-accent to-secondary"
+  },
+  {
+    icon: Users,
+    title: "Global Creative Culture",
+    description: "Worldwide network of storytellers",
+    href: "/#global-culture",
+    color: "from-primary to-secondary"
+  }
+];
 
 // WE - About us
 const weLinks = [
@@ -173,6 +205,67 @@ export function MegaMenu() {
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center gap-1">
+            {/* HOME Mega Menu */}
+            <div
+              className="relative"
+              onMouseEnter={() => setActiveMenu("home")}
+              onMouseLeave={() => setActiveMenu(null)}
+            >
+              <button
+                className={cn(
+                  "px-4 py-2 text-sm font-medium transition-all duration-200 rounded-lg relative group",
+                  activeMenu === "home" || isActive("/")
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                Home
+                <span className={cn(
+                  "absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-primary to-accent transition-all duration-300",
+                  activeMenu === "home" || isActive("/") ? "w-full" : "w-0 group-hover:w-full"
+                )} />
+              </button>
+
+              {/* HOME Dropdown */}
+              {activeMenu === "home" && (
+                <div className="absolute top-full left-0 pt-2 w-[600px] animate-fade-in">
+                  <div className="bg-card/95 backdrop-blur-xl border border-border rounded-2xl shadow-2xl overflow-hidden">
+                    <div className="p-8">
+                      <div className="grid grid-cols-2 gap-4">
+                        {homeLinks.map((link, index) => {
+                          const Icon = link.icon;
+                          return (
+                            <Link
+                              key={index}
+                              to={link.href}
+                              className="group p-4 rounded-xl border border-border/50 hover:border-primary/50 bg-card/50 hover:bg-gradient-to-br hover:from-primary/5 hover:to-accent/5 transition-all duration-300"
+                            >
+                              <div className="flex items-center gap-3">
+                                <div className={cn(
+                                  "w-10 h-10 rounded-lg bg-gradient-to-br flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform",
+                                  link.color
+                                )}>
+                                  <Icon className="w-5 h-5 text-background" />
+                                </div>
+                                <div className="flex-1">
+                                  <h3 className="font-heading text-sm font-semibold mb-0.5 group-hover:text-primary transition-colors">
+                                    {link.title}
+                                  </h3>
+                                  <p className="text-xs text-muted-foreground">
+                                    {link.description}
+                                  </p>
+                                </div>
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* WE Mega Menu */}
             <div
               className="relative"
@@ -456,6 +549,26 @@ export function MegaMenu() {
         {isOpen && (
           <div className="lg:hidden fixed top-[73px] left-0 right-0 h-[calc(100vh-73px)] bg-background border-b border-border animate-fade-in overflow-y-auto z-40">
             <div className="container-custom py-6 space-y-6 pb-20">
+              {/* HOME */}
+              <div>
+                <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-3">Home</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {homeLinks.map((link, index) => {
+                    const Icon = link.icon;
+                    return (
+                      <Link
+                        key={index}
+                        to={link.href}
+                        className="flex items-center gap-2 p-3 rounded-lg hover:bg-card transition-colors"
+                      >
+                        <Icon className="w-4 h-4 text-primary" />
+                        <span className="text-sm font-medium">{link.title}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* WE */}
               <div>
                 <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-3">We</p>
