@@ -1,136 +1,159 @@
-# West Levy Creative - Real Estate Agent Website
+# West Levy Creative — Visibility & Influence Platform
 
-Modern agent portal and public-facing website platform for real estate professionals.
+A modern, editorial-first digital platform for **West Levy Creative**, a global visibility and creative communications agency.
+This project powers the public-facing website and future internal tools that support brand authority, media presence, and cultural influence.
 
-## Features
+Built with **taste, intention, and scalability** — without unnecessary complexity.
 
-- **Agent Portal**: Full-featured profile management system
-- **Public Profiles**: Showcase agents with bios, media galleries, and social links
-- **Content Management**: Dynamic page creation and management
-- **Contact System**: Inquiry routing to specific agents
-- **Image Management**: Drag-and-drop image uploads with Supabase Storage
-- **Role-Based Access**: Granular permissions (user, agent, admin, super_admin)
+---
+
+## Overview
+
+West Levy Creative is a next-generation PR and creative strategy agency focused on:
+
+* Earned media & editorial presence
+* Brand narrative & positioning
+* Cultural influence & visibility systems
+* Founder- and brand-led authority building
+
+This repository contains the **core web platform** that delivers the public site experience and lays the groundwork for future internal tools.
+
+This is **not** a CMS template, marketplace, or real estate platform.
+It is a **bespoke, editorial-grade system** designed for clarity, control, and longevity.
+
+---
+
+## Core Features
+
+### Public Website
+
+* Editorial, design-forward brand experience
+* Fully custom layouts (no page builders)
+* Services, About, Pricing, and Contact flows
+* Optimized for clarity, credibility, and conversion
+
+### Content Architecture
+
+* Structured content models (pages, sections)
+* Designed for future AI-assisted workflows
+* Clear separation of content, presentation, and data
+
+### Contact & Inquiries
+
+* Centralized inquiry capture
+* Built on Supabase for reliability and security
+* Extensible for routing, tagging, and analytics
+
+---
 
 ## Tech Stack
 
-- **Frontend**: React 18 + TypeScript + Vite
-- **UI Framework**: shadcn/ui + Tailwind CSS
-- **Backend**: Supabase (Auth, PostgreSQL, Storage)
-- **Database**: PostgreSQL with Row Level Security (RLS)
-- **Deployment**: Lovable Platform
+**Frontend**
 
-## Quick Start
+* React 18 + TypeScript
+* Vite
+* Tailwind CSS
+* shadcn/ui (selectively, where appropriate)
 
-### Prerequisites
-- Node.js 18+
-- npm
-- Supabase project (see [docs/supabase-setup.md](docs/supabase-setup.md))
+**Backend**
 
-### Setup
+* Supabase (PostgreSQL, Auth, Storage)
+* Row Level Security (RLS) enforced
+* Read-first architecture for public content
 
-1. **Clone and install dependencies:**
-   ```bash
-   git clone <repository-url>
-   cd westlevy-website
-   npm install
-   ```
+**Infrastructure**
 
-2. **Configure environment:**
-   ```bash
-   cp .env.example .env
-   ```
-   Then edit `.env` with your Supabase credentials (see `.env.example` for details)
+* GitHub (versioned source of truth)
+* Modern CI-friendly setup
+* Designed for low-cost operation and future scale
 
-3. **Apply database migrations:**
-
-   See [docs/supabase-setup.md](docs/supabase-setup.md) for complete migration instructions.
-
-   Migrations must be applied in chronological order from `supabase/migrations/`
-
-4. **Start development server:**
-   ```bash
-   npm run dev
-   ```
+---
 
 ## Project Structure
 
-```
-westlevy-website/
+```txt
+west-levy-hub/
 ├── src/
-│   ├── components/       # React components
-│   │   ├── content/      # Content display components
-│   │   ├── portal/       # Portal-specific components
-│   │   └── ui/           # shadcn/ui components
+│   ├── components/       # Reusable UI components
+│   ├── pages/            # Public-facing pages
 │   ├── hooks/            # Custom React hooks
-│   ├── integrations/     # Supabase client configuration
-│   ├── pages/            # Page components
-│   └── lib/              # Utility functions
+│   ├── integrations/     # Supabase client & services
+│   └── lib/              # Utilities and helpers
 ├── supabase/
-│   └── migrations/       # Database migrations
-├── scripts/              # Development scripts
-├── docs/                 # Documentation
-└── public/               # Static assets
+│   └── migrations/       # Database schema & policies
+├── public/               # Static assets
+├── docs/                 # Internal documentation
+└── scripts/              # Development & maintenance scripts
 ```
 
-## Documentation
+---
 
-- **[Supabase Setup Guide](docs/supabase-setup.md)** - Complete database setup and migration guide
-- **[Scripts Documentation](scripts/README.md)** - Database management scripts
+## Database Schema (High-Level)
+
+Core tables include:
+
+* `content_pages` — structured page content
+* `agent_sections` — modular content blocks (future use)
+* `inquiries` — contact and lead submissions
+* `profiles` / `user_roles` — reserved for future internal tools
+
+All tables are protected by **Row Level Security (RLS)**.
+
+---
+
+## Design Philosophy
+
+* **Editorial first** — typography and spacing do the work
+* **No templates** — every layout is intentional
+* **Restraint over noise**
+* **Free tools, high standards**
+* **Built to scale, not bloated to impress**
+
+This platform favors **clarity and authority** over trend chasing.
+
+---
 
 ## Development
 
-### Available Scripts
+### Prerequisites
 
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run lint` - Run ESLint
-- `npm run preview` - Preview production build
+* Node.js 18+
+* npm
 
-### Database Scripts
+### Setup
 
-See [scripts/README.md](scripts/README.md) for database management utilities.
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
 
-## Database Schema
+For database setup and migrations, see:
 
-### Core Tables
+* `docs/supabase-setup.md`
 
-- **`profiles`** - User profiles for all authenticated users
-- **`user_roles`** - Role assignments (user, agent, admin, super_admin)
-- **`agent_profiles`** - Agent-specific data with publish status
-- **`agent_media`** - Image galleries for agents
-- **`agent_socials`** - Social media links
-- **`agent_sections`** - Custom content sections
-- **`content_pages`** - CMS pages
-- **`portfolio_items`** - Agent portfolio entries
-- **`inquiries`** - Contact form submissions
+---
 
-### Key Features
+## Status
 
-- Optimized RLS policies for security and performance
-- Automated profile creation on user signup
-- Role-based access control with helper functions
-- Storage policies with file type and size validation (5MB max, images only)
-- Performance indexes on critical columns
+This project is under **active development** and is evolving alongside West Levy Creative’s growth.
 
-## Security
+The current focus is:
 
-- All tables protected by Row Level Security (RLS)
-- Service role key required for schema changes only
-- Anon key for public operations (respects RLS)
-- See [docs/supabase-setup.md#security-checklist](docs/supabase-setup.md#security-checklist)
+* Public site excellence
+* Performance and polish
+* Editorial integrity
 
-## Contributing
-
-1. Create a feature branch
-2. Make changes with appropriate tests
-3. Run linting: `npm run lint`
-4. Create descriptive commits
-5. Submit pull request
+---
 
 ## License
 
-Proprietary - West Levy Creative
+**Proprietary** — West Levy Creative
+All rights reserved.
 
-## Support
+---
 
-For questions or issues, contact: brendenwing@gmail.com
+## Contact
+
+For questions or collaboration inquiries:
+📧 **[brendenwing@gmail.com](mailto:brendenwing@gmail.com)**
