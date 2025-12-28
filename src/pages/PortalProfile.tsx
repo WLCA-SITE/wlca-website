@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
@@ -14,17 +14,12 @@ import {
   User,
   FileText,
   Phone,
-  Briefcase,
-  Layout as LayoutIcon,
-  Share2,
   Image as ImageIcon,
   Loader2,
-  Eye,
   CheckCircle,
   XCircle,
   Trash2,
   Plus,
-  GripVertical,
 } from "lucide-react";
 import { Database } from "@/integrations/supabase/types";
 
@@ -32,7 +27,6 @@ type AgentProfile = Database["public"]["Tables"]["agent_profiles"]["Row"];
 type AgentMedia = Database["public"]["Tables"]["agent_media"]["Row"];
 type AgentSocial = Database["public"]["Tables"]["agent_socials"]["Row"];
 type AgentSection = Database["public"]["Tables"]["agent_sections"]["Row"];
-type PortfolioItem = Database["public"]["Tables"]["portfolio_items"]["Row"];
 
 const PortalProfile = () => {
   const { user, isAuthenticated, loading: authLoading } = useAuth();
@@ -46,10 +40,8 @@ const PortalProfile = () => {
   const [media, setMedia] = useState<AgentMedia[]>([]);
   const [socials, setSocials] = useState<AgentSocial[]>([]);
   const [sections, setSections] = useState<AgentSection[]>([]);
-  const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
 
   // Form state
-  const [honorific, setHonorific] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [roleTitle, setRoleTitle] = useState("");
@@ -70,13 +62,18 @@ const PortalProfile = () => {
     }
   }, [authLoading, isAuthenticated, navigate]);
 
-  const fetchProfileData = useCallback(async () => {
+  useEffect(() => {
+    if (user) {
+      fetchProfileData();
+    }
+  }, [user]);
+
+  const fetchProfileData = async () => {
     if (!user) return;
 
     try {
       setLoading(true);
 
-      // Fetch agent profile
       const { data: profileData, error: profileError } = await supabase
         .from("agent_profiles")
         .select("*")
@@ -86,7 +83,6 @@ const PortalProfile = () => {
       if (profileError) throw profileError;
 
       if (!profileData) {
-        // No profile yet, redirect to onboarding
         navigate("/portal/onboarding");
         return;
       }
@@ -94,7 +90,6 @@ const PortalProfile = () => {
       setProfile(profileData);
 
       // Set form values
-      setHonorific(profileData.honorific || "");
       setFirstName(profileData.first_name);
       setLastName(profileData.last_name);
       setRoleTitle(profileData.role_title || "");
@@ -110,7 +105,7 @@ const PortalProfile = () => {
       setPortfolioLabel(profileData.portfolio_label || "");
 
       // Fetch related data
-      const [mediaRes, socialsRes, sectionsRes, portfolioRes] = await Promise.all([
+      const [mediaRes, socialsRes, sectionsRes] = await Promise.all([
         supabase
           .from("agent_media")
           .select("*")
@@ -125,38 +120,26 @@ const PortalProfile = () => {
           .select("*")
           .eq("agent_id", profileData.id)
           .order("sort_order", { ascending: true }),
-        supabase
-          .from("portfolio_items")
-          .select("*")
-          .eq("agent_id", profileData.id)
-          .order("sort_order", { ascending: true }),
       ]);
 
       if (mediaRes.data) setMedia(mediaRes.data);
       if (socialsRes.data) setSocials(socialsRes.data);
       if (sectionsRes.data) setSections(sectionsRes.data);
-      if (portfolioRes.data) setPortfolio(portfolioRes.data);
-    } catch (error: unknown) {
+    } catch (error: any) {
       console.error("Error fetching profile:", error);
       toast({
         title: "Error loading profile",
-        description: error instanceof Error ? error.message : "Failed to load profile",
+        description: error.message,
         variant: "destructive",
       });
     } finally {
       setLoading(false);
     }
-  }, [user, toast, navigate]);
-
-  useEffect(() => {
-    if (user) {
-      fetchProfileData();
-    }
-  }, [user, fetchProfileData]);
+  };
 
   const calculateCompleteness = () => {
     let filledFields = 0;
-    const totalFields = 15;
+    const totalFields = 13;
 
     if (firstName) filledFields++;
     if (lastName) filledFields++;
@@ -171,13 +154,10 @@ const PortalProfile = () => {
     if (calendlyUrl) filledFields++;
     if (media.length > 0) filledFields++;
     if (socials.length > 0) filledFields++;
-    if (sections.length > 0) filledFields++;
-    if (portfolio.length > 0) filledFields++;
 
     return Math.round((filledFields / totalFields) * 100);
   };
 
-  // Update profile completeness in database (call after media/publish operations)
   const updateCompleteness = async () => {
     if (!profile) return;
 
@@ -200,7 +180,6 @@ const PortalProfile = () => {
       const { error } = await supabase
         .from("agent_profiles")
         .update({
-          honorific: honorific || null,
           first_name: firstName,
           last_name: lastName,
           role_title: roleTitle,
@@ -216,11 +195,11 @@ const PortalProfile = () => {
         description: "Basic info updated successfully.",
       });
 
-      fetchProfileData(); // Refresh
-    } catch (error: unknown) {
+      fetchProfileData();
+    } catch (error: any) {
       toast({
         title: "Error saving",
-        description: error instanceof Error ? error.message : "Failed to save",
+        description: error.message,
         variant: "destructive",
       });
     } finally {
@@ -248,10 +227,10 @@ const PortalProfile = () => {
         title: "Saved",
         description: "Bio updated successfully.",
       });
-    } catch (error: unknown) {
+    } catch (error: any) {
       toast({
         title: "Error saving",
-        description: error instanceof Error ? error.message : "Failed to save",
+        description: error.message,
         variant: "destructive",
       });
     } finally {
@@ -284,10 +263,10 @@ const PortalProfile = () => {
         title: "Saved",
         description: "Contact info updated successfully.",
       });
-    } catch (error: unknown) {
+    } catch (error: any) {
       toast({
         title: "Error saving",
-        description: error instanceof Error ? error.message : "Failed to save",
+        description: error.message,
         variant: "destructive",
       });
     } finally {
@@ -300,7 +279,6 @@ const PortalProfile = () => {
 
     const newPublishState = !profile.is_published;
 
-    // Warn if publishing with low completeness
     if (newPublishState && profile.profile_completeness < 50) {
       if (
         !confirm(
@@ -316,7 +294,7 @@ const PortalProfile = () => {
         .from("agent_profiles")
         .update({
           is_published: newPublishState,
-          profile_completeness: calculateCompleteness() // Update completeness on publish
+          profile_completeness: calculateCompleteness(),
         })
         .eq("id", profile.id);
 
@@ -330,10 +308,10 @@ const PortalProfile = () => {
       });
 
       await fetchProfileData();
-    } catch (error: unknown) {
+    } catch (error: any) {
       toast({
         title: "Error",
-        description: error instanceof Error ? error.message : "An error occurred",
+        description: error.message,
         variant: "destructive",
       });
     }
@@ -343,7 +321,6 @@ const PortalProfile = () => {
     if (!profile) return;
 
     try {
-      // Determine if this should be primary (if no other images exist)
       const isPrimary = media.length === 0;
 
       const { error } = await supabase.from("agent_media").insert({
@@ -362,12 +339,11 @@ const PortalProfile = () => {
       });
 
       await fetchProfileData();
-      // Update completeness after media state is refreshed
       await updateCompleteness();
-    } catch (error: unknown) {
+    } catch (error: any) {
       toast({
         title: "Error",
-        description: error instanceof Error ? error.message : "An error occurred",
+        description: error.message,
         variant: "destructive",
       });
     }
@@ -377,13 +353,11 @@ const PortalProfile = () => {
     if (!profile) return;
 
     try {
-      // Set all images to non-primary
       await supabase
         .from("agent_media")
         .update({ is_primary: false })
         .eq("agent_id", profile.id);
 
-      // Set selected image as primary
       const { error } = await supabase
         .from("agent_media")
         .update({ is_primary: true })
@@ -396,10 +370,10 @@ const PortalProfile = () => {
       });
 
       fetchProfileData();
-    } catch (error: unknown) {
+    } catch (error: any) {
       toast({
         title: "Error",
-        description: error instanceof Error ? error.message : "An error occurred",
+        description: error.message,
         variant: "destructive",
       });
     }
@@ -421,12 +395,11 @@ const PortalProfile = () => {
       });
 
       await fetchProfileData();
-      // Update completeness after media state is refreshed
       await updateCompleteness();
-    } catch (error: unknown) {
+    } catch (error: any) {
       toast({
         title: "Error",
-        description: error instanceof Error ? error.message : "An error occurred",
+        description: error.message,
         variant: "destructive",
       });
     }
@@ -501,21 +474,20 @@ const PortalProfile = () => {
                 )}
               </Button>
               {profile.is_published && (
-                <Button variant="outline" asChild>
+                <Button asChild variant="outline">
                   <Link to={`/team/${profile.slug}`} target="_blank">
-                    <Eye className="w-4 h-4 mr-2" />
-                    Preview
+                    View Profile
                   </Link>
                 </Button>
               )}
-              <Button variant="outline" asChild>
+              <Button asChild variant="outline">
                 <Link to="/portal">Back to Portal</Link>
               </Button>
             </div>
           </div>
 
-          {/* Profile Completeness */}
-          <div className="mt-6">
+          {/* Progress */}
+          <div className="mt-6 max-w-md">
             <div className="flex justify-between text-sm mb-2">
               <span className="text-muted-foreground">Profile completeness</span>
               <span className="text-primary font-medium">{profile.profile_completeness}%</span>
@@ -530,47 +502,36 @@ const PortalProfile = () => {
         </div>
       </section>
 
-      {/* Tabs */}
+      {/* Content */}
       <section className="section-padding bg-background">
         <div className="container-custom">
-          <Tabs defaultValue="basic" className="space-y-6">
+          <Tabs defaultValue="basic" className="space-y-8">
             <TabsList className="bg-card border border-border">
-              <TabsTrigger value="basic">
+              <TabsTrigger value="basic" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <User className="w-4 h-4 mr-2" />
-                Basic
+                Basic Info
               </TabsTrigger>
-              <TabsTrigger value="bio">
+              <TabsTrigger value="bio" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <FileText className="w-4 h-4 mr-2" />
                 Bio
               </TabsTrigger>
-              <TabsTrigger value="contact">
-                <Phone className="w-4 h-4 mr-2" />
-                Contact
-              </TabsTrigger>
-              <TabsTrigger value="media">
+              <TabsTrigger value="media" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <ImageIcon className="w-4 h-4 mr-2" />
                 Media
+              </TabsTrigger>
+              <TabsTrigger value="contact" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Phone className="w-4 h-4 mr-2" />
+                Contact
               </TabsTrigger>
             </TabsList>
 
             {/* Basic Info Tab */}
-            <TabsContent value="basic" className="space-y-6">
-              <div className="bg-card p-8 rounded-2xl border border-border">
-                <h2 className="font-heading text-xl font-semibold mb-6">Basic Information</h2>
-                <div className="space-y-4">
-                  <div>
-                    <Label htmlFor="honorific">Honorific (Optional)</Label>
-                    <Input
-                      id="honorific"
-                      value={honorific}
-                      onChange={(e) => setHonorific(e.target.value)}
-                      placeholder="e.g., Dr., Professor, Rev."
-                      className="max-w-xs"
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Professional title or honorific (e.g., Dr., Professor, Rev., etc.)
-                    </p>
-                  </div>
+            <TabsContent value="basic">
+              <div className="bg-card p-8 rounded-2xl border border-border max-w-2xl">
+                <h2 className="font-heading text-xl font-semibold text-foreground mb-6">
+                  Basic Information
+                </h2>
+                <div className="space-y-6">
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="firstName">First Name</Label>
@@ -578,6 +539,7 @@ const PortalProfile = () => {
                         id="firstName"
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
+                        className="mt-2"
                       />
                     </div>
                     <div>
@@ -586,108 +548,98 @@ const PortalProfile = () => {
                         id="lastName"
                         value={lastName}
                         onChange={(e) => setLastName(e.target.value)}
+                        className="mt-2"
                       />
                     </div>
                   </div>
+
                   <div>
                     <Label htmlFor="roleTitle">Role / Title</Label>
                     <Input
                       id="roleTitle"
                       value={roleTitle}
                       onChange={(e) => setRoleTitle(e.target.value)}
-                      placeholder="e.g., Senior Publicist, Creative Director"
+                      placeholder="e.g. Creative Director"
+                      className="mt-2"
                     />
                   </div>
+
                   <div>
-                    <Label htmlFor="specialtyInput">Specialties (max 10)</Label>
-                    <div className="flex flex-wrap gap-2 mb-2">
+                    <Label>Specialties</Label>
+                    <div className="flex flex-wrap gap-2 mt-2">
                       {specialties.map((specialty, index) => (
-                        <div
+                        <span
                           key={index}
-                          className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm flex items-center gap-2"
+                          className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full flex items-center gap-2"
                         >
                           {specialty}
                           <button
+                            type="button"
                             onClick={() => removeSpecialty(index)}
                             className="hover:text-destructive"
                           >
-                            <XCircle className="w-3 h-3" />
+                            ×
                           </button>
-                        </div>
+                        </span>
                       ))}
-                    </div>
-                    <Input
-                      id="specialtyInput"
-                      placeholder="Type a specialty and press Enter..."
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          const value = e.currentTarget.value.trim();
-                          if (value && !specialties.includes(value) && specialties.length < 10) {
-                            setSpecialties([...specialties, value]);
-                            e.currentTarget.value = '';
-                          } else if (specialties.length >= 10) {
-                            toast({
-                              title: "Maximum reached",
-                              description: "You can add up to 10 specialties.",
-                              variant: "destructive",
-                            });
+                      <Input
+                        placeholder="Add specialty..."
+                        className="w-40"
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            const value = (e.target as HTMLInputElement).value.trim();
+                            if (value && !specialties.includes(value)) {
+                              setSpecialties([...specialties, value]);
+                              (e.target as HTMLInputElement).value = "";
+                            }
                           }
-                        }
-                      }}
-                      disabled={specialties.length >= 10}
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {specialties.length}/10 specialties added
-                    </p>
+                        }}
+                      />
+                    </div>
                   </div>
+
                   <Button onClick={saveBasicInfo} disabled={saving} className="bg-primary">
-                    {saving ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Saving...
-                      </>
-                    ) : (
-                      "Save Basic Info"
-                    )}
+                    {saving ? "Saving..." : "Save Changes"}
                   </Button>
                 </div>
               </div>
             </TabsContent>
 
             {/* Bio Tab */}
-            <TabsContent value="bio" className="space-y-6">
-              <div className="bg-card p-8 rounded-2xl border border-border">
-                <h2 className="font-heading text-xl font-semibold mb-6">Biography</h2>
-                <div className="space-y-4">
+            <TabsContent value="bio">
+              <div className="bg-card p-8 rounded-2xl border border-border max-w-2xl">
+                <h2 className="font-heading text-xl font-semibold text-foreground mb-6">
+                  Biography
+                </h2>
+                <div className="space-y-6">
                   <div>
-                    <Label htmlFor="shortBio">Short Bio (200 characters)</Label>
+                    <Label htmlFor="shortBio">Short Bio</Label>
                     <Textarea
                       id="shortBio"
                       value={shortBio}
                       onChange={(e) => setShortBio(e.target.value)}
-                      maxLength={200}
+                      placeholder="A brief introduction (1-2 sentences)"
+                      className="mt-2"
                       rows={3}
-                      placeholder="A brief introduction..."
                     />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {shortBio.length}/200 characters
-                    </p>
                   </div>
+
                   <div>
-                    <Label>Full Bio Paragraphs</Label>
-                    <div className="space-y-3">
+                    <Label>Full Bio (Paragraphs)</Label>
+                    <div className="space-y-4 mt-2">
                       {fullBio.map((paragraph, index) => (
                         <div key={index} className="flex gap-2">
                           <Textarea
                             value={paragraph}
                             onChange={(e) => updateBioParagraph(index, e.target.value)}
+                            placeholder={`Paragraph ${index + 1}`}
                             rows={4}
-                            placeholder={`Paragraph ${index + 1}...`}
                             className="flex-1"
                           />
                           {fullBio.length > 1 && (
                             <Button
+                              type="button"
                               variant="ghost"
                               size="icon"
                               onClick={() => removeBioParagraph(index)}
@@ -698,172 +650,172 @@ const PortalProfile = () => {
                           )}
                         </div>
                       ))}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={addBioParagraph}
+                        className="w-full"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Paragraph
+                      </Button>
                     </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={addBioParagraph}
-                      className="mt-2 border-dashed"
-                    >
-                      <Plus className="w-4 h-4 mr-2" />
-                      Add Paragraph
-                    </Button>
                   </div>
-                  <Button onClick={saveBio} disabled={saving} className="bg-primary">
-                    {saving ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Saving...
-                      </>
-                    ) : (
-                      "Save Bio"
-                    )}
-                  </Button>
-                </div>
-              </div>
-            </TabsContent>
 
-            {/* Contact Tab */}
-            <TabsContent value="contact" className="space-y-6">
-              <div className="bg-card p-8 rounded-2xl border border-border">
-                <h2 className="font-heading text-xl font-semibold mb-6">Contact Information</h2>
-                <div className="space-y-4">
-                  <div>
-                    <Label htmlFor="phone">Phone</Label>
-                    <Input
-                      id="phone"
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+1 (555) 123-4567"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="email">Public Email</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="your@email.com"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="website">Website</Label>
-                    <Input
-                      id="website"
-                      type="url"
-                      value={website}
-                      onChange={(e) => setWebsite(e.target.value)}
-                      placeholder="https://yourwebsite.com"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="contactEmail">Contact Email (for inquiries)</Label>
-                    <Input
-                      id="contactEmail"
-                      type="email"
-                      value={contactEmail}
-                      onChange={(e) => setContactEmail(e.target.value)}
-                      placeholder="inquiries@email.com"
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Where form submissions will be sent
-                    </p>
-                  </div>
-                  <div>
-                    <Label htmlFor="calendlyUrl">Calendly URL</Label>
-                    <Input
-                      id="calendlyUrl"
-                      type="url"
-                      value={calendlyUrl}
-                      onChange={(e) => setCalendlyUrl(e.target.value)}
-                      placeholder="https://calendly.com/yourusername"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="portfolioUrl">Portfolio/Download URL</Label>
-                    <Input
-                      id="portfolioUrl"
-                      type="url"
-                      value={portfolioUrl}
-                      onChange={(e) => setPortfolioUrl(e.target.value)}
-                      placeholder="https://yourportfolio.com/download"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="portfolioLabel">Portfolio Link Label</Label>
-                    <Input
-                      id="portfolioLabel"
-                      value={portfolioLabel}
-                      onChange={(e) => setPortfolioLabel(e.target.value)}
-                      placeholder="Download Portfolio"
-                    />
-                  </div>
-                  <Button onClick={saveContact} disabled={saving} className="bg-primary">
-                    {saving ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Saving...
-                      </>
-                    ) : (
-                      "Save Contact Info"
-                    )}
+                  <Button onClick={saveBio} disabled={saving} className="bg-primary">
+                    {saving ? "Saving..." : "Save Changes"}
                   </Button>
                 </div>
               </div>
             </TabsContent>
 
             {/* Media Tab */}
-            <TabsContent value="media" className="space-y-6">
+            <TabsContent value="media">
               <div className="bg-card p-8 rounded-2xl border border-border">
-                <h2 className="font-heading text-xl font-semibold mb-6">Profile Images</h2>
+                <h2 className="font-heading text-xl font-semibold text-foreground mb-6">
+                  Profile Images
+                </h2>
 
-                {/* Existing Images */}
-                {media.length > 0 && (
-                  <div className="mb-6">
-                    <h3 className="font-medium mb-4">Your Images</h3>
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {media.map((img) => (
-                        <div key={img.id} className="relative group">
-                          <img
-                            src={img.url}
-                            alt="Profile"
-                            className="w-full h-48 object-cover rounded-lg border border-border"
-                          />
-                          {img.is_primary && (
-                            <div className="absolute top-2 left-2 bg-primary text-primary-foreground px-2 py-1 rounded text-xs font-medium">
-                              Primary
-                            </div>
-                          )}
-                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center gap-2">
-                            {!img.is_primary && (
-                              <Button
-                                size="sm"
-                                onClick={() => setAsPrimaryImage(img.id)}
-                                className="bg-white text-black"
-                              >
-                                Set Primary
-                              </Button>
-                            )}
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              onClick={() => deleteImage(img.id)}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        </div>
-                      ))}
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                  {media.map((item) => (
+                    <div
+                      key={item.id}
+                      className="relative group aspect-square rounded-lg overflow-hidden border border-border"
+                    >
+                      <img
+                        src={item.url}
+                        alt="Profile"
+                        className="w-full h-full object-cover"
+                      />
+                      {item.is_primary && (
+                        <span className="absolute top-2 left-2 px-2 py-1 bg-primary text-primary-foreground text-xs rounded">
+                          Primary
+                        </span>
+                      )}
+                      <div className="absolute inset-0 bg-background/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                        {!item.is_primary && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setAsPrimaryImage(item.id)}
+                          >
+                            Set Primary
+                          </Button>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => deleteImage(item.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+
+                  {/* Upload Box */}
+                  <ImageUpload
+                    userId={profile.id}
+                    onUploadComplete={handleImageUpload}
+                  />
+                </div>
+              </div>
+            </TabsContent>
+
+            {/* Contact Tab */}
+            <TabsContent value="contact">
+              <div className="bg-card p-8 rounded-2xl border border-border max-w-2xl">
+                <h2 className="font-heading text-xl font-semibold text-foreground mb-6">
+                  Contact Information
+                </h2>
+                <div className="space-y-6">
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="phone">Phone</Label>
+                      <Input
+                        id="phone"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="+1 (555) 000-0000"
+                        className="mt-2"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="email">Email (Public)</Label>
+                      <Input
+                        id="email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="public@example.com"
+                        className="mt-2"
+                      />
                     </div>
                   </div>
-                )}
 
-                {/* Upload New Image */}
-                <div>
-                  <h3 className="font-medium mb-4">Upload New Image</h3>
-                  {user && <ImageUpload onUploadComplete={handleImageUpload} userId={user.id} />}
+                  <div>
+                    <Label htmlFor="website">Website</Label>
+                    <Input
+                      id="website"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                      placeholder="https://yourwebsite.com"
+                      className="mt-2"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="contactEmail">Contact Form Destination</Label>
+                    <Input
+                      id="contactEmail"
+                      type="email"
+                      value={contactEmail}
+                      onChange={(e) => setContactEmail(e.target.value)}
+                      placeholder="Where should form submissions go?"
+                      className="mt-2"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      This email receives contact form submissions. Not shown publicly.
+                    </p>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="calendlyUrl">Calendly URL</Label>
+                    <Input
+                      id="calendlyUrl"
+                      value={calendlyUrl}
+                      onChange={(e) => setCalendlyUrl(e.target.value)}
+                      placeholder="https://calendly.com/yourname"
+                      className="mt-2"
+                    />
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="portfolioUrl">Portfolio URL</Label>
+                      <Input
+                        id="portfolioUrl"
+                        value={portfolioUrl}
+                        onChange={(e) => setPortfolioUrl(e.target.value)}
+                        placeholder="https://portfolio.com"
+                        className="mt-2"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="portfolioLabel">Portfolio Link Label</Label>
+                      <Input
+                        id="portfolioLabel"
+                        value={portfolioLabel}
+                        onChange={(e) => setPortfolioLabel(e.target.value)}
+                        placeholder="View Portfolio"
+                        className="mt-2"
+                      />
+                    </div>
+                  </div>
+
+                  <Button onClick={saveContact} disabled={saving} className="bg-primary">
+                    {saving ? "Saving..." : "Save Changes"}
+                  </Button>
                 </div>
               </div>
             </TabsContent>

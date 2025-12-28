@@ -34,7 +34,6 @@ import { useToast } from "@/hooks/use-toast";
 interface AgentProfile {
   id: string;
   slug: string;
-  honorific: string | null;
   first_name: string;
   last_name: string;
   role_title: string | null;
@@ -54,11 +53,7 @@ const Portal = () => {
   // Helper function to format display name
   const getDisplayName = () => {
     if (agentProfile) {
-      const parts = [];
-      if (agentProfile.honorific) parts.push(agentProfile.honorific);
-      parts.push(agentProfile.first_name);
-      parts.push(agentProfile.last_name);
-      return parts.join(' ');
+      return `${agentProfile.first_name} ${agentProfile.last_name}`;
     }
     // Fallback: capitalize email username
     if (user?.email) {
@@ -84,7 +79,7 @@ const Portal = () => {
 
       const { data, error } = await supabase
         .from("agent_profiles")
-        .select("id, slug, honorific, first_name, last_name, role_title, is_published, profile_completeness")
+        .select("id, slug, first_name, last_name, role_title, is_published, profile_completeness")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -127,11 +122,11 @@ const Portal = () => {
 
       setDeleteStep(0);
       setDeleteConfirmText("");
-      fetchAgentProfile(); // Refresh to show no profile state
-    } catch (error: unknown) {
+      setAgentProfile(null); // Clear profile state
+    } catch (error: any) {
       toast({
         title: "Error deleting profile",
-        description: error instanceof Error ? error.message : "Failed to delete profile",
+        description: error.message,
         variant: "destructive",
       });
     }
