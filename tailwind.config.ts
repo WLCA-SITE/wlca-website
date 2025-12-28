@@ -78,6 +78,15 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        process: {
+          bg: "hsl(var(--process-bg))",
+          dark: "hsl(var(--process-dark))",
+          glow: "hsl(var(--process-glow))",
+          gold: "hsl(var(--process-gold))",
+          text: "hsl(var(--process-text))",
+          muted: "hsl(var(--process-muted))",
+          border: "hsl(var(--process-border))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",

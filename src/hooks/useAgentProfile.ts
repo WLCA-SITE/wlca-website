@@ -16,7 +16,7 @@ export interface AgentProfile {
   contact_email: string | null;
   portfolio_url: string | null;
   portfolio_label: string | null;
-  media: { id?: string; url: string; is_primary?: boolean; sort_order?: number }[];
+  media: { id?: string; url: string; is_primary?: boolean; sort_order?: number; type?: string }[];
   sections: { id?: string; title: string; subtitle: string | null; content: string; sort_order?: number }[];
   socials: { id?: string; platform: string; handle: string; url: string }[];
 }

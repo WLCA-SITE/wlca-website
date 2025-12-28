@@ -1,0 +1,40 @@
+/**
+ * West Levy Design Tokens
+ *
+ * LOCK THESE. No agent data ever touches this file.
+ *
+ * This ensures the luxury layout system stays canonical,
+ * deterministic, and immune to content injection.
+ */
+
+:root {
+  /* Colors - matching existing Tailwind theme */
+  --color-bg: #0a0a0c;
+  --color-gold: #d9c07a;
+  --color-blue: #4ec4be;
+  --color-text: #f5f5f5;
+  --color-text-muted: rgba(245, 245, 245, 0.7);
+
+  /* Typography */
+  --font-heading: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-display: 'Federo', sans-serif;
+
+  /* Layout */
+  --section-max: 1200px;
+  --section-padding-y: 4rem;
+  --section-padding-y-lg: 6rem;
+  --section-gap: 3rem;
+
+  /* Spacing */
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4rem;
+
+  /* Animation */
+  --transition-base: 0.3s ease;
+  --transition-slow: 0.6s ease;
+}

@@ -33,12 +33,12 @@ export function SectionHeading({
           {eyebrow}
         </span>
       )}
-      <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
-        {title}
+      <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold leading-tight">
+        <span className="text-white">{title}</span>
         {titleAccent && (
           <>
             {" "}
-            <span className="text-primary">{titleAccent}</span>
+            <span style={{ color: '#17cbcb' }}>{titleAccent}</span>
           </>
         )}
       </h2>

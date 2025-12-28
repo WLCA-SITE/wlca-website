@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ArrowRight } from "lucide-react";
 import { useAgents } from "@/hooks/useAgents";
 import { TeamCarousel } from "./TeamCarousel";
@@ -11,25 +10,38 @@ export function TeamPreview() {
   const toDisplay = featured.length > 0 ? featured : agents.slice(0, 4);
 
   return (
-    <section className="section-padding bg-background">
+    <section className="section-padding bg-[#141414] relative overflow-hidden">
       <div className="container-custom">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
-          <SectionHeading
-            eyebrow="West Levy Creative Agency"
-            title="Our"
-            titleAccent="Team"
-            description="The West Levy Creative team brings together global strategists, journalists, designers, and digital innovators who unite editorial precision with creative intuition, delivering purpose-driven visibility, high-impact storytelling, and consistent media momentum for brands shaping culture across international markets."
-          />
-          <Button asChild variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground self-start md:self-auto">
-            <Link to="/who-we-are">
-              Meet the Team
-              <ArrowRight className="ml-2 w-4 h-4" />
-            </Link>
-          </Button>
-        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 items-center">
+          {/* Left Section - 60% */}
+          <div className="lg:col-span-7 relative z-10">
+            <div className="max-w-xl">
+              <p className="text-sm font-medium text-primary mb-3 tracking-wide uppercase">
+                West Levy Creative Agency
+              </p>
+              <h2 className="font-heading text-4xl md:text-5xl lg:text-6xl mb-6">
+                <span className="text-white">Our </span>
+                <span style={{ color: '#17cbcb' }}>
+                  Team
+                </span>
+              </h2>
+              <p className="text-muted-foreground text-lg leading-relaxed mb-8">
+                The West Levy Creative team brings together global strategists, journalists, designers, and digital innovators who unite editorial precision with creative intuition, delivering purpose-driven visibility, high-impact storytelling, and consistent media momentum for brands shaping culture across international markets.
+              </p>
+              <Button asChild variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground">
+                <Link to="/who-we-are">
+                  Meet the Team
+                  <ArrowRight className="ml-2 w-4 h-4" />
+                </Link>
+              </Button>
+            </div>
+          </div>
 
-        <TeamCarousel agents={toDisplay} loading={loading} error={error} />
+          {/* Right Section - 40% (slides under on desktop) */}
+          <div className="lg:col-span-5 lg:-ml-12 relative">
+            <TeamCarousel agents={toDisplay} loading={loading} error={error} />
+          </div>
+        </div>
       </div>
     </section>
   );

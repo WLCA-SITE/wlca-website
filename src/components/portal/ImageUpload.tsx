@@ -4,19 +4,33 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Upload, X, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface ImageUploadProps {
   onUploadComplete: (url: string) => void;
   userId: string;
   maxSizeMB?: number;
   accept?: string;
+  defaultAspectRatio?: string;
+  showAspectSelector?: boolean;
 }
+
+const ASPECT_RATIOS = {
+  "1:1": 1 / 1,
+  "4:5": 4 / 5,
+  "5:7": 5 / 7,
+  "4:6": 4 / 6,
+  "16:9": 16 / 9,
+  "free": 0, // Free aspect
+};
 
 export function ImageUpload({
   onUploadComplete,
   userId,
   maxSizeMB = 5,
-  accept = "image/jpeg,image/png,image/webp,image/gif"
+  accept = "image/jpeg,image/png,image/webp,image/gif",
+  defaultAspectRatio = "4:5",
+  showAspectSelector = true
 }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
@@ -24,6 +38,7 @@ export function ImageUpload({
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
+  const [aspectRatio, setAspectRatio] = useState<string>(defaultAspectRatio);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -124,13 +139,13 @@ export function ImageUpload({
       const fileExt = selectedFile.name.split('.').pop();
       const fileName = `${userId}/${timestamp}.${fileExt}`;
 
-      // Upload to Supabase Storage with metadata for RLS validation
+      // Upload to Supabase Storage with proper metadata for RLS validation
       const { data, error } = await supabase.storage
         .from('agent-images')
         .upload(fileName, fileToUpload, {
           cacheControl: '3600',
           upsert: false,
-          contentType, // Required for RLS policy metadata check
+          contentType,
         });
 
       if (error) {
@@ -200,6 +215,9 @@ export function ImageUpload({
     }
 
     setSelectedFile(file);
+    setZoom(1);
+    setCrop({ x: 0, y: 0 });
+    setCroppedAreaPixels(null);
 
     // Create preview
     const reader = new FileReader();
@@ -211,6 +229,26 @@ export function ImageUpload({
 
   return (
     <div className="space-y-4">
+      {/* Aspect Ratio Selector */}
+      {showAspectSelector && preview && (
+        <div className="flex items-center gap-3">
+          <label className="text-sm text-muted-foreground">Aspect Ratio</label>
+          <Select value={aspectRatio} onValueChange={setAspectRatio}>
+            <SelectTrigger className="w-32">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="1:1">1:1 Square</SelectItem>
+              <SelectItem value="4:5">4:5 Portrait</SelectItem>
+              <SelectItem value="5:7">5:7 Portrait</SelectItem>
+              <SelectItem value="4:6">4:6 Portrait</SelectItem>
+              <SelectItem value="16:9">16:9 Landscape</SelectItem>
+              <SelectItem value="free">Free</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+
       {/* Drop Zone */}
       {!preview ? (
         <div
@@ -236,12 +274,12 @@ export function ImageUpload({
         </div>
       ) : (
         <div className="relative space-y-3">
-          <div className="relative w-full h-72 rounded-xl border border-border overflow-hidden">
+          <div className="relative w-full h-72 rounded-xl border border-border overflow-hidden bg-black">
             <Cropper
               image={preview}
               crop={crop}
               zoom={zoom}
-              aspect={4 / 5}
+              aspect={ASPECT_RATIOS[aspectRatio as keyof typeof ASPECT_RATIOS]}
               onCropChange={setCrop}
               onZoomChange={setZoom}
               onCropComplete={onCropComplete}

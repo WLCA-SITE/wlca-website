@@ -5,7 +5,7 @@ export function FounderSection() {
     <section
       className="section-padding relative overflow-hidden"
       style={{
-        background: "linear-gradient(240deg, #1a1a2e 0%, #000000 100%)"
+        background: "linear-gradient(180deg, #121827 0%, #000000 100%)"
       }}
     >
       <div className="container-custom">

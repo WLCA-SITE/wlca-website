@@ -317,26 +317,52 @@ const PortalProfile = () => {
     }
   };
 
-  const handleImageUpload = async (url: string) => {
+  const handleImageUpload = async (url: string, imageType: 'banner' | 'portrait' | 'achievement' | 'expertise' = 'portrait') => {
     if (!profile) return;
 
     try {
-      const isPrimary = media.length === 0;
+      // Determine sort order based on type
+      const sortOrderMap = {
+        'banner': -1,
+        'portrait': 0,
+        'achievement': 1,
+        'expertise': 2
+      };
 
-      const { error } = await supabase.from("agent_media").insert({
-        agent_id: profile.id,
-        url,
-        type: "image",
-        is_primary: isPrimary,
-        sort_order: media.length,
-      });
+      // Check if this type already exists
+      const existingImage = media.find(m => m.type === imageType);
+      const isPrimary = imageType === 'banner';
 
-      if (error) throw error;
+      if (existingImage) {
+        // Update existing image
+        const { error } = await supabase
+          .from("agent_media")
+          .update({ url, is_primary: isPrimary })
+          .eq("id", existingImage.id);
 
-      toast({
-        title: "Image uploaded",
-        description: "Your image has been added to your profile.",
-      });
+        if (error) throw error;
+
+        toast({
+          title: `${imageType.charAt(0).toUpperCase() + imageType.slice(1)} updated`,
+          description: "Your image has been updated.",
+        });
+      } else {
+        // Insert new image
+        const { error } = await supabase.from("agent_media").insert({
+          agent_id: profile.id,
+          url,
+          type: imageType,
+          is_primary: isPrimary,
+          sort_order: sortOrderMap[imageType],
+        });
+
+        if (error) throw error;
+
+        toast({
+          title: `${imageType.charAt(0).toUpperCase() + imageType.slice(1)} uploaded`,
+          description: "Your image has been added to your profile.",
+        });
+      }
 
       await fetchProfileData();
       await updateCompleteness();
@@ -671,52 +697,152 @@ const PortalProfile = () => {
 
             {/* Media Tab */}
             <TabsContent value="media">
-              <div className="bg-card p-8 rounded-2xl border border-border">
-                <h2 className="font-heading text-xl font-semibold text-foreground mb-6">
-                  Profile Images
-                </h2>
+              <div className="bg-card p-8 rounded-2xl border border-border space-y-8">
+                <div>
+                  <h2 className="font-heading text-xl font-semibold text-foreground mb-2">
+                    Profile Images
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                    Upload images for your agent profile. Each section uses a different aspect ratio for optimal display.
+                  </p>
+                </div>
 
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                  {media.map((item) => (
-                    <div
-                      key={item.id}
-                      className="relative group aspect-square rounded-lg overflow-hidden border border-border"
-                    >
+                {/* Banner Image */}
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="font-semibold text-foreground mb-1">Hero Banner</h3>
+                    <p className="text-xs text-muted-foreground">
+                      Large background image for your profile page. Your name and role will be overlaid on this image.
+                    </p>
+                  </div>
+                  {media.find(m => m.type === 'banner') && (
+                    <div className="relative w-full aspect-[16/9] rounded-lg overflow-hidden border border-border mb-4">
                       <img
-                        src={item.url}
-                        alt="Profile"
+                        src={media.find(m => m.type === 'banner')?.url}
+                        alt="Banner"
                         className="w-full h-full object-cover"
                       />
-                      {item.is_primary && (
-                        <span className="absolute top-2 left-2 px-2 py-1 bg-primary text-primary-foreground text-xs rounded">
-                          Primary
-                        </span>
-                      )}
-                      <div className="absolute inset-0 bg-background/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                        {!item.is_primary && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setAsPrimaryImage(item.id)}
-                          >
-                            Set Primary
-                          </Button>
-                        )}
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => deleteImage(item.id)}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
+                      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/80 flex items-center justify-center">
+                        <div className="text-center">
+                          <p className="text-sm uppercase tracking-widest text-gray-300 mb-2">
+                            {roleTitle || 'Your Role'}
+                          </p>
+                          <h1 className="text-4xl font-bold">
+                            <span className="text-white">{firstName}</span>{' '}
+                            <span className="text-[#4EC4BE]">{lastName}</span>
+                          </h1>
+                        </div>
                       </div>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        className="absolute top-2 right-2"
+                        onClick={() => deleteImage(media.find(m => m.type === 'banner')!.id)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
                     </div>
-                  ))}
-
-                  {/* Upload Box */}
+                  )}
                   <ImageUpload
                     userId={profile.id}
-                    onUploadComplete={handleImageUpload}
+                    onUploadComplete={(url) => handleImageUpload(url, 'banner')}
+                    defaultAspectRatio="16:9"
+                  />
+                </div>
+
+                {/* Portrait Image */}
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="font-semibold text-foreground mb-1">Profile Portrait</h3>
+                    <p className="text-xs text-muted-foreground">
+                      Your main headshot used in the profile intro section.
+                    </p>
+                  </div>
+                  {media.find(m => m.type === 'portrait') && (
+                    <div className="relative w-64 aspect-[4/5] rounded-lg overflow-hidden border border-border mb-4">
+                      <img
+                        src={media.find(m => m.type === 'portrait')?.url}
+                        alt="Portrait"
+                        className="w-full h-full object-cover"
+                      />
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        className="absolute top-2 right-2"
+                        onClick={() => deleteImage(media.find(m => m.type === 'portrait')!.id)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  )}
+                  <ImageUpload
+                    userId={profile.id}
+                    onUploadComplete={(url) => handleImageUpload(url, 'portrait')}
+                    defaultAspectRatio="4:5"
+                  />
+                </div>
+
+                {/* Achievement Image */}
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="font-semibold text-foreground mb-1">Achievement Photo</h3>
+                    <p className="text-xs text-muted-foreground">
+                      Image for the achievements/bio section (optional).
+                    </p>
+                  </div>
+                  {media.find(m => m.type === 'achievement') && (
+                    <div className="relative w-64 aspect-[4/5] rounded-lg overflow-hidden border border-border mb-4">
+                      <img
+                        src={media.find(m => m.type === 'achievement')?.url}
+                        alt="Achievement"
+                        className="w-full h-full object-cover"
+                      />
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        className="absolute top-2 right-2"
+                        onClick={() => deleteImage(media.find(m => m.type === 'achievement')!.id)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  )}
+                  <ImageUpload
+                    userId={profile.id}
+                    onUploadComplete={(url) => handleImageUpload(url, 'achievement')}
+                    defaultAspectRatio="4:5"
+                  />
+                </div>
+
+                {/* Expertise Image */}
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="font-semibold text-foreground mb-1">Expertise Photo</h3>
+                    <p className="text-xs text-muted-foreground">
+                      Image for the "Where I Excel" section (optional).
+                    </p>
+                  </div>
+                  {media.find(m => m.type === 'expertise') && (
+                    <div className="relative w-64 aspect-[4/5] rounded-lg overflow-hidden border border-border mb-4">
+                      <img
+                        src={media.find(m => m.type === 'expertise')?.url}
+                        alt="Expertise"
+                        className="w-full h-full object-cover"
+                      />
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        className="absolute top-2 right-2"
+                        onClick={() => deleteImage(media.find(m => m.type === 'expertise')!.id)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  )}
+                  <ImageUpload
+                    userId={profile.id}
+                    onUploadComplete={(url) => handleImageUpload(url, 'expertise')}
+                    defaultAspectRatio="4:5"
                   />
                 </div>
               </div>

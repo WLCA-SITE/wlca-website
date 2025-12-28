@@ -69,6 +69,15 @@
     /* Typography */
     --font-heading: 'Space Grotesk', sans-serif;
     --font-body: 'Inter', sans-serif;
+
+    /* Our Process Section Theme */
+    --process-bg: 240 15% 3%;             /* #050507 - Deeper than background */
+    --process-dark: 222 47% 11%;          /* #121827 - Same as card */
+    --process-glow: 180 78% 44%;          /* #17CBCB - Cyan accent */
+    --process-gold: 43 58% 62%;           /* #D9C07A - Gold */
+    --process-text: 214 32% 97%;          /* #F5F7FA - Foreground */
+    --process-muted: 215 15% 70%;         /* #A8B0BD - Muted foreground */
+    --process-border: 222 30% 18%;        /* Border color */
   }
 
   /* Light theme override (Clean Light Editorial) */
@@ -104,7 +113,7 @@
 }
 
 @layer base {
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Federo&family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 
   * {
     @apply border-border;
@@ -306,4 +315,337 @@
   .delay-700 { animation-delay: 700ms; }
   .delay-800 { animation-delay: 800ms; }
   .delay-1000 { animation-delay: 1000ms; }
+
+  /* Our Process Section Animations */
+  .animate-spin-slow {
+    animation: spin 8s linear infinite;
+  }
+
+  .animate-spin-slower {
+    animation: spin 12s linear infinite;
+  }
+
+  .animate-float-slow {
+    animation: float 8s ease-in-out infinite;
+  }
+
+  .animate-float-medium {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-particle-fall {
+    animation: particleFall 3s ease-in-out infinite;
+  }
+
+  .animate-pulse-glow {
+    animation: pulseGlow 3s ease-in-out infinite;
+  }
+
+  .animate-gradient-shift {
+    animation: gradientShift 8s ease infinite;
+  }
+
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0px) translateX(0px);
+    }
+    25% {
+      transform: translateY(-20px) translateX(10px);
+    }
+    50% {
+      transform: translateY(-10px) translateX(-10px);
+    }
+    75% {
+      transform: translateY(-30px) translateX(5px);
+    }
+  }
+
+  @keyframes particleFall {
+    0% {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% {
+      box-shadow: 0 0 20px hsl(var(--process-glow) / 0.3);
+      border-color: hsl(var(--process-glow) / 0.3);
+    }
+    50% {
+      box-shadow: 0 0 40px hsl(var(--process-glow) / 0.6);
+      border-color: hsl(var(--process-glow) / 0.6);
+    }
+  }
+
+  @keyframes gradientShift {
+    0%, 100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  /* Mirror Room - Reflection Shimmer */
+  .animate-shimmer {
+    animation: shimmer 2s ease-in-out forwards;
+    opacity: 0;
+  }
+
+  @keyframes shimmer {
+    0% {
+      opacity: 0;
+      transform: scaleX(-0.8);
+      filter: blur(10px);
+    }
+    50% {
+      transform: scaleX(1.05);
+      filter: blur(2px);
+    }
+    100% {
+      opacity: 1;
+      transform: scaleX(1);
+      filter: blur(0);
+    }
+  }
+
+  /* Hexagonal pattern animation */
+  .animate-hex-glow {
+    animation: hexGlow 4s ease-in-out infinite;
+  }
+
+  @keyframes hexGlow {
+    0%, 100% {
+      opacity: 0.1;
+    }
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  /* Gallery of Wonders - Royal Entrance */
+  .animate-royal-entrance {
+    animation: royalEntrance 1.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    opacity: 0;
+  }
+
+  @keyframes royalEntrance {
+    0% {
+      opacity: 0;
+      transform: scale(0.8) translateY(30px);
+    }
+    60% {
+      transform: scale(1.05) translateY(-5px);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  /* Golden particle rain */
+  .animate-gold-particle {
+    animation: goldParticle 6s ease-in-out infinite;
+  }
+
+  @keyframes goldParticle {
+    0% {
+      transform: translateY(-20px) translateX(0);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.6;
+    }
+    50% {
+      transform: translateY(50vh) translateX(20px);
+      opacity: 0.4;
+    }
+    90% {
+      opacity: 0.2;
+    }
+    100% {
+      transform: translateY(100vh) translateX(-10px);
+      opacity: 0;
+    }
+  }
+
+  /* Spotlight pulse */
+  .animate-spotlight {
+    animation: spotlight 8s ease-in-out infinite;
+  }
+
+  @keyframes spotlight {
+    0%, 100% {
+      opacity: 0.15;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.3;
+      transform: scale(1.1);
+    }
+  }
+
+  /* Hall of Standards - Achievement Unlock */
+  .animate-achievement-rise {
+    animation: achievementRise 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+  }
+
+  @keyframes achievementRise {
+    0% {
+      opacity: 0;
+      transform: translateY(60px) scale(0.9);
+    }
+    50% {
+      opacity: 0.5;
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* Light beam shimmer */
+  .animate-beam-shimmer {
+    animation: beamShimmer 4s ease-in-out infinite;
+  }
+
+  @keyframes beamShimmer {
+    0%, 100% {
+      opacity: 0.1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  /* Dust particle float */
+  .animate-dust-float {
+    animation: dustFloat 8s ease-in-out infinite;
+  }
+
+  @keyframes dustFloat {
+    0%, 100% {
+      transform: translateY(0) translateX(0);
+      opacity: 0.3;
+    }
+    25% {
+      transform: translateY(-30px) translateX(10px);
+      opacity: 0.6;
+    }
+    50% {
+      transform: translateY(-60px) translateX(-10px);
+      opacity: 0.4;
+    }
+    75% {
+      transform: translateY(-90px) translateX(5px);
+      opacity: 0.5;
+    }
+  }
+
+  /* Badge pop-in */
+  .animate-badge-pop {
+    animation: badgePop 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+    opacity: 0;
+  }
+
+  @keyframes badgePop {
+    0% {
+      opacity: 0;
+      transform: scale(0);
+    }
+    50% {
+      transform: scale(1.2);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Atlas Chamber - Pin Drop */
+  .animate-pin-drop {
+    animation: pinDrop 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    opacity: 0;
+  }
+
+  @keyframes pinDrop {
+    0% {
+      opacity: 0;
+      transform: translateY(-100px) scale(0.5);
+    }
+    60% {
+      transform: translateY(10px) scale(1.1);
+    }
+    80% {
+      transform: translateY(-5px) scale(0.95);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* Pin pulse rings */
+  .animate-pin-pulse {
+    animation: pinPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pinPulse {
+    0%, 100% {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    50% {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+  }
+
+  /* Globe rotation */
+  .animate-globe-rotate {
+    animation: globeRotate 20s linear infinite;
+  }
+
+  @keyframes globeRotate {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Connection line draw */
+  .animate-connection-draw {
+    animation: connectionDraw 3s ease-out forwards;
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+  }
+
+  @keyframes connectionDraw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
 }
