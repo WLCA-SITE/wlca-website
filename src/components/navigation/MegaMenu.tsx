@@ -133,6 +133,19 @@ export function MegaMenu() {
     setActiveMenu(null);
   }, [location.pathname]);
 
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
   const isActive = (href: string) => location.pathname === href;
 
   return (
@@ -441,8 +454,8 @@ export function MegaMenu() {
 
         {/* Mobile Menu */}
         {isOpen && (
-          <div className="lg:hidden absolute top-full left-0 right-0 bg-background/98 backdrop-blur-xl border-b border-border animate-fade-in">
-            <div className="container-custom py-6 space-y-6">
+          <div className="lg:hidden fixed top-[73px] left-0 right-0 h-[calc(100vh-73px)] bg-background border-b border-border animate-fade-in overflow-y-auto z-40">
+            <div className="container-custom py-6 space-y-6 pb-20">
               {/* WE */}
               <div>
                 <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-3">We</p>
