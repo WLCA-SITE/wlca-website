@@ -6,24 +6,25 @@ import { homeCopy } from "@/data/home";
 export function Hero() {
   return (
     <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
-      {/* Background Image with Overlay */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{
-          backgroundImage: `url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=2000&q=80')`,
-        }}
-      >
-        <div className="absolute inset-0 bg-background/85" />
-        <div className="absolute inset-0 gradient-hero opacity-60" />
-        <div className="absolute inset-0 gradient-glow" />
+      {/* Editorial Background Image */}
+      <div className="absolute inset-0">
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat animate-image-reveal"
+          style={{
+            backgroundImage: `url('/images/hero-heather.jpg')`,
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-background/70" />
+        <div className="absolute inset-0 gradient-hero opacity-40" />
       </div>
 
       {/* Content */}
       <div className="relative z-10 container-custom text-center md:text-left">
         <div className="max-w-4xl">
-          {/* Main Headline */}
+          {/* Main Headline with accent on "Identity" */}
           <h1 className="font-heading text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.1] mb-6 animate-fade-up delay-100">
-            {homeCopy.hero.h1}
+            Where Influence Becomes{" "}
+            <span className="animate-accent-reveal delay-800">Identity.</span>
           </h1>
 
           {/* Subheadline */}
@@ -53,7 +54,7 @@ export function Hero() {
       </div>
 
       {/* Scroll Indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-fade-in delay-1000">
         <div className="w-6 h-10 border-2 border-muted-foreground/50 rounded-full flex justify-center pt-2">
           <div className="w-1.5 h-3 bg-primary rounded-full animate-pulse" />
         </div>
