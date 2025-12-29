@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Work+Sans:wght@300;400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -10,41 +12,29 @@
     /* Ultra-Lux Dark Mode Theme (Default) */
     --background: 240 12% 4%;          /* #0A0A0C */
     --foreground: 214 32% 97%;         /* #F5F7FA */
-
     --card: 222 47% 11%;               /* #121827 */
     --card-foreground: 214 32% 97%;    /* #F5F7FA */
-
     --popover: 222 47% 11%;
     --popover-foreground: 214 32% 97%;
-
     --primary: 175 50% 55%;            /* #4EC4BE - Teal */
     --primary-foreground: 240 12% 4%;  /* Dark background for contrast */
-
     --secondary: 43 58% 62%;           /* #D9C07A - Gold */
     --secondary-foreground: 240 12% 4%;
-
     --accent: 180 78% 44%;             /* #17CBCB - Cyan accent */
     --accent-foreground: 240 12% 4%;
-
     --muted: 222 47% 11%;
     --muted-foreground: 215 15% 70%;   /* #A8B0BD */
-
     --destructive: 0 72% 51%;          /* #DC2626 */
     --destructive-foreground: 214 32% 97%;
-
     --success: 152 56% 37%;            /* #1F9D55 */
     --success-foreground: 214 32% 97%;
-
     --warning: 32 91% 43%;             /* #D97706 */
     --warning-foreground: 214 32% 97%;
-
     --info: 217 91% 60%;               /* #2563EB */
     --info-foreground: 214 32% 97%;
-
     --border: 222 30% 18%;
     --input: 222 30% 18%;
     --ring: 175 50% 55%;
-
     --radius: 0.5rem;
 
     /* Surface variations */
@@ -67,8 +57,10 @@
     --gradient-glow: 180 78% 44%;
 
     /* Typography */
-    --font-heading: 'Space Grotesk', sans-serif;
-    --font-body: 'Inter', sans-serif;
+    --font-h1: 'Poppins', sans-serif;
+    --font-h2: 'Montserrat', sans-serif;
+    --font-h3-h6: 'Work Sans', sans-serif;
+    --font-body: 'Work Sans', sans-serif;
 
     /* Our Process Section Theme */
     --process-bg: 240 15% 3%;             /* #050507 - Deeper than background */
@@ -84,37 +76,27 @@
   .light {
     --background: 0 0% 100%;
     --foreground: 222 47% 11%;
-
     --card: 0 0% 98%;
     --card-foreground: 222 47% 11%;
-
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-
     --primary: 175 50% 40%;
     --primary-foreground: 0 0% 100%;
-
     --secondary: 43 58% 50%;
     --secondary-foreground: 222 47% 11%;
-
     --accent: 180 78% 35%;
     --accent-foreground: 0 0% 100%;
-
     --muted: 210 20% 96%;
     --muted-foreground: 215 15% 45%;
-
     --border: 214 20% 90%;
     --input: 214 20% 90%;
     --ring: 175 50% 40%;
-
     --surface: 0 0% 98%;
     --surface-elevated: 0 0% 100%;
   }
 }
 
 @layer base {
-  @import url('https://fonts.googleapis.com/css2?family=Federo&family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
-
   * {
     @apply border-border;
   }
@@ -125,11 +107,20 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+
     font-family: var(--font-body);
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-heading);
+  h1 {
+    font-family: var(--font-h1);
+  }
+
+  h2 {
+    font-family: var(--font-h2);
+  }
+
+  h3, h4, h5, h6 {
+    font-family: var(--font-h3-h6);
   }
 }
 
@@ -138,8 +129,8 @@
   .gradient-hero {
     background: linear-gradient(
       135deg,
-      hsl(var(--primary) / 0.35),
-      hsl(var(--secondary) / 0.20)
+      hsl(var(--primary) / 35%),
+      hsl(var(--secondary) / 20%)
     );
   }
 
@@ -147,7 +138,7 @@
   .gradient-glow {
     background: radial-gradient(
       circle at 20% 10%,
-      hsl(var(--accent) / 0.30),
+      hsl(var(--accent) / 30%),
       transparent 50%
     );
   }
@@ -169,6 +160,7 @@
   
   .link-underline::after {
     content: '';
+
     @apply absolute w-full scale-x-0 h-0.5 bottom-0 left-0 bg-primary origin-bottom-right transition-transform duration-300;
   }
   
@@ -251,6 +243,7 @@
       opacity: 0;
       transform: translateY(30px);
     }
+
     to {
       opacity: 1;
       transform: translateY(0);
@@ -261,6 +254,7 @@
     from {
       opacity: 0;
     }
+
     to {
       opacity: 1;
     }
@@ -271,6 +265,7 @@
       opacity: 0;
       transform: scale(0.98);
     }
+
     to {
       opacity: 1;
       transform: scale(1);
@@ -284,6 +279,7 @@
       transform: scale(1.05);
       filter: blur(8px);
     }
+
     to {
       opacity: 1;
       transform: scale(1);
@@ -296,9 +292,11 @@
     0% {
       color: hsl(var(--muted-foreground));
     }
+
     70% {
       color: hsl(var(--muted-foreground));
     }
+
     100% {
       color: hsl(var(--accent));
     }
@@ -349,6 +347,7 @@
     from {
       transform: rotate(0deg);
     }
+
     to {
       transform: rotate(360deg);
     }
@@ -356,14 +355,17 @@
 
   @keyframes float {
     0%, 100% {
-      transform: translateY(0px) translateX(0px);
+      transform: translateY(0) translateX(0);
     }
+
     25% {
       transform: translateY(-20px) translateX(10px);
     }
+
     50% {
       transform: translateY(-10px) translateX(-10px);
     }
+
     75% {
       transform: translateY(-30px) translateX(5px);
     }
@@ -374,12 +376,15 @@
       transform: translateY(-100%);
       opacity: 0;
     }
+
     10% {
       opacity: 1;
     }
+
     90% {
       opacity: 1;
     }
+
     100% {
       transform: translateY(100%);
       opacity: 0;
@@ -388,12 +393,13 @@
 
   @keyframes pulseGlow {
     0%, 100% {
-      box-shadow: 0 0 20px hsl(var(--process-glow) / 0.3);
-      border-color: hsl(var(--process-glow) / 0.3);
+      box-shadow: 0 0 20px hsl(var(--process-glow) / 30%);
+      border-color: hsl(var(--process-glow) / 30%);
     }
+
     50% {
-      box-shadow: 0 0 40px hsl(var(--process-glow) / 0.6);
-      border-color: hsl(var(--process-glow) / 0.6);
+      box-shadow: 0 0 40px hsl(var(--process-glow) / 60%);
+      border-color: hsl(var(--process-glow) / 60%);
     }
   }
 
@@ -401,6 +407,7 @@
     0%, 100% {
       background-position: 0% 50%;
     }
+
     50% {
       background-position: 100% 50%;
     }
@@ -418,10 +425,12 @@
       transform: scaleX(-0.8);
       filter: blur(10px);
     }
+
     50% {
       transform: scaleX(1.05);
       filter: blur(2px);
     }
+
     100% {
       opacity: 1;
       transform: scaleX(1);
@@ -438,6 +447,7 @@
     0%, 100% {
       opacity: 0.1;
     }
+
     50% {
       opacity: 0.3;
     }
@@ -454,9 +464,11 @@
       opacity: 0;
       transform: scale(0.8) translateY(30px);
     }
+
     60% {
       transform: scale(1.05) translateY(-5px);
     }
+
     100% {
       opacity: 1;
       transform: scale(1) translateY(0);
@@ -473,16 +485,20 @@
       transform: translateY(-20px) translateX(0);
       opacity: 0;
     }
+
     10% {
       opacity: 0.6;
     }
+
     50% {
       transform: translateY(50vh) translateX(20px);
       opacity: 0.4;
     }
+
     90% {
       opacity: 0.2;
     }
+
     100% {
       transform: translateY(100vh) translateX(-10px);
       opacity: 0;
@@ -499,6 +515,7 @@
       opacity: 0.15;
       transform: scale(1);
     }
+
     50% {
       opacity: 0.3;
       transform: scale(1.1);
@@ -516,9 +533,11 @@
       opacity: 0;
       transform: translateY(60px) scale(0.9);
     }
+
     50% {
       opacity: 0.5;
     }
+
     100% {
       opacity: 1;
       transform: translateY(0) scale(1);
@@ -534,6 +553,7 @@
     0%, 100% {
       opacity: 0.1;
     }
+
     50% {
       opacity: 0.25;
     }
@@ -549,14 +569,17 @@
       transform: translateY(0) translateX(0);
       opacity: 0.3;
     }
+
     25% {
       transform: translateY(-30px) translateX(10px);
       opacity: 0.6;
     }
+
     50% {
       transform: translateY(-60px) translateX(-10px);
       opacity: 0.4;
     }
+
     75% {
       transform: translateY(-90px) translateX(5px);
       opacity: 0.5;
@@ -574,9 +597,11 @@
       opacity: 0;
       transform: scale(0);
     }
+
     50% {
       transform: scale(1.2);
     }
+
     100% {
       opacity: 1;
       transform: scale(1);
@@ -594,12 +619,15 @@
       opacity: 0;
       transform: translateY(-100px) scale(0.5);
     }
+
     60% {
       transform: translateY(10px) scale(1.1);
     }
+
     80% {
       transform: translateY(-5px) scale(0.95);
     }
+
     100% {
       opacity: 1;
       transform: translateY(0) scale(1);
@@ -616,6 +644,7 @@
       transform: scale(1);
       opacity: 0.6;
     }
+
     50% {
       transform: scale(1.5);
       opacity: 0;
@@ -631,6 +660,7 @@
     from {
       transform: rotate(0deg);
     }
+
     to {
       transform: rotate(360deg);
     }

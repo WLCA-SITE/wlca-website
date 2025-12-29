@@ -97,7 +97,7 @@ export default function Support() {
               <LifeBuoy className="w-4 h-4 text-primary" />
               <span className="text-sm font-medium text-primary">Support Center</span>
             </div>
-            <h1 className="text-4xl md:text-6xl font-heading font-bold mb-6">
+            <h1 className="text-4xl md:text-6xl font-h1 font-bold mb-6">
               We're Here to <br />
               <span className="text-gradient">Help You Succeed</span>
             </h1>
@@ -114,7 +114,7 @@ export default function Support() {
         <div className="container-custom">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-heading font-bold mb-4">What can we help you with?</h2>
+              <h2 className="text-3xl font-h3-h6 font-bold mb-4">What can we help you with?</h2>
               <p className="text-muted-foreground">Select a category to get started</p>
             </div>
 
@@ -138,7 +138,7 @@ export default function Support() {
                       } transition-transform`}>
                         <Icon className="w-6 h-6 text-background" />
                       </div>
-                      <h3 className="font-heading font-semibold mb-2">{category.title}</h3>
+                      <h3 className="font-h3-h6 font-semibold mb-2">{category.title}</h3>
                       <p className="text-sm text-muted-foreground">{category.description}</p>
                       {isSelected && (
                         <CheckCircle2 className="w-5 h-5 text-primary mx-auto mt-3" />
@@ -152,7 +152,7 @@ export default function Support() {
             {/* Ticket Form */}
             <Card className="bg-card/50 backdrop-blur border-border">
               <CardContent className="p-8">
-                <h3 className="text-2xl font-heading font-bold mb-6">Submit a Support Ticket</h3>
+                <h3 className="text-2xl font-h3-h6 font-bold mb-6">Submit a Support Ticket</h3>
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid md:grid-cols-2 gap-6">
                     <div className="space-y-2">
@@ -255,14 +255,14 @@ export default function Support() {
       <section className="section-padding bg-card/30">
         <div className="container-custom">
           <div className="max-w-5xl mx-auto">
-            <h2 className="text-3xl font-heading font-bold mb-8 text-center">Other Ways to Reach Us</h2>
+            <h2 className="text-3xl font-h3-h6 font-bold mb-8 text-center">Other Ways to Reach Us</h2>
             <div className="grid md:grid-cols-3 gap-6">
               <Card className="bg-card border-border hover:border-primary transition-all duration-300 group">
                 <CardContent className="p-6 text-center">
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
                     <Mail className="w-6 h-6 text-background" />
                   </div>
-                  <h3 className="font-heading font-semibold mb-2">Email Support</h3>
+                  <h3 className="font-h3-h6 font-semibold mb-2">Email Support</h3>
                   <p className="text-sm text-muted-foreground mb-4">
                     Send us an email anytime
                   </p>
@@ -280,7 +280,7 @@ export default function Support() {
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-secondary to-accent flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
                     <Phone className="w-6 h-6 text-background" />
                   </div>
-                  <h3 className="font-heading font-semibold mb-2">Phone Support</h3>
+                  <h3 className="font-h3-h6 font-semibold mb-2">Phone Support</h3>
                   <p className="text-sm text-muted-foreground mb-4">
                     Call us for urgent issues
                   </p>
@@ -298,7 +298,7 @@ export default function Support() {
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-accent to-primary flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
                     <Clock className="w-6 h-6 text-background" />
                   </div>
-                  <h3 className="font-heading font-semibold mb-2">Business Hours</h3>
+                  <h3 className="font-h3-h6 font-semibold mb-2">Business Hours</h3>
                   <p className="text-sm text-muted-foreground mb-2">
                     Monday - Friday
                   </p>
@@ -316,7 +316,7 @@ export default function Support() {
       <section className="section-padding">
         <div className="container-custom">
           <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl font-heading font-bold mb-12 text-center">Frequently Asked Questions</h2>
+            <h2 className="text-3xl font-h3-h6 font-bold mb-12 text-center">Frequently Asked Questions</h2>
             <div className="space-y-6">
               {faqs.map((faq, index) => (
                 <Card key={index} className="bg-card/50 border-border">
@@ -336,7 +336,7 @@ export default function Support() {
         <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
         <div className="container-custom relative z-10">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6 text-background">
+            <h2 className="text-3xl md:text-4xl font-h3-h6 font-bold mb-6 text-background">
               We're Here When You Need Us
             </h2>
             <p className="text-lg text-background/90 leading-relaxed mb-2">

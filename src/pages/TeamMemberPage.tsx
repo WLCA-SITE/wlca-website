@@ -37,7 +37,7 @@ const TeamMemberPage = () => {
     return (
       <Layout>
         <div className="section-padding container-custom text-center">
-          <h1 className="text-2xl font-heading">Team member not found</h1>
+          <h1 className="text-2xl font-h3-h6">Team member not found</h1>
           <Button asChild className="mt-4">
             <Link to="/who-we-are">Back to Team</Link>
           </Button>

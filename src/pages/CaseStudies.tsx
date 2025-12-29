@@ -23,7 +23,7 @@ const CaseStudies = () => {
           <span className="text-sm uppercase tracking-wider text-muted-foreground mb-4 block">
             Our Work
           </span>
-          <h1 className="font-heading text-5xl md:text-6xl lg:text-7xl font-bold">
+          <h1 className="font-h1 text-5xl md:text-6xl lg:text-7xl font-bold">
             Case <span className="text-primary">Studies</span>
           </h1>
           <p className="mt-6 text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -93,7 +93,7 @@ const CaseStudies = () => {
 
                   {/* Content */}
                   <div className="p-6">
-                    <h3 className="font-heading text-xl font-semibold text-foreground group-hover:text-primary transition-colors">
+                    <h3 className="font-h3-h6 text-xl font-semibold text-foreground group-hover:text-primary transition-colors">
                       {study.title} <span className="text-primary">{study.titleAccent}</span>
                     </h3>
                     <p className="text-sm text-muted-foreground mt-2 line-clamp-2">

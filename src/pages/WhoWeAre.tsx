@@ -28,7 +28,7 @@ const WhoWeAre = () => {
       <section className="relative py-32 bg-gradient-to-br from-primary/10 via-background to-accent/10 overflow-hidden border-b border-border">
         <div className="absolute inset-0 gradient-glow opacity-40" />
         <div className="container-custom relative z-10 text-center">
-          <h1 className="font-heading text-5xl md:text-6xl lg:text-7xl font-bold mb-6">
+          <h1 className="font-h1 text-5xl md:text-6xl lg:text-7xl font-bold mb-6">
             We Are <span className="text-gradient">West Levy</span>
           </h1>
           <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto">
@@ -50,7 +50,7 @@ const WhoWeAre = () => {
                 </p>
 
                 {/* Large heading */}
-                <h2 className="font-heading font-bold mb-8 leading-none" style={{ fontSize: '2.5rem' }}>
+                <h2 className="font-h2 font-bold mb-8 leading-none" style={{ fontSize: '2.5rem' }}>
                   CREATIVE<span className="text-primary">AGENCY</span>
                 </h2>
 
@@ -76,7 +76,7 @@ const WhoWeAre = () => {
 
                 {/* Down the rabbit hole section */}
                 <div>
-                  <h3 className="text-xl font-heading font-bold uppercase tracking-wider mb-6">
+                  <h3 className="text-xl font-h3-h6 font-bold uppercase tracking-wider mb-6">
                     Down The Rabbit Hole
                   </h3>
                   <div className="flex items-center gap-6 flex-wrap">
@@ -115,7 +115,7 @@ const WhoWeAre = () => {
             {/* What We Do */}
             <div className="mb-20">
               <div className="text-center mb-12">
-                <h2 className="text-3xl md:text-4xl font-heading font-bold mb-4">
+                <h2 className="text-3xl md:text-4xl font-h2 font-bold mb-4">
                   What We <span className="text-gradient">Do</span>
                 </h2>
                 <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
@@ -132,7 +132,7 @@ const WhoWeAre = () => {
                   { title: "Performance Optimization", description: "Data-driven refinement for maximum impact" }
                 ].map((service, index) => (
                   <div key={index} className="p-6 rounded-xl border border-border bg-card/50 hover:border-primary/50 transition-all duration-300 group">
-                    <h3 className="font-heading font-semibold mb-2 group-hover:text-primary transition-colors">
+                    <h3 className="font-h3-h6 font-semibold mb-2 group-hover:text-primary transition-colors">
                       {service.title}
                     </h3>
                     <p className="text-sm text-muted-foreground">
@@ -148,7 +148,7 @@ const WhoWeAre = () => {
 
             {/* Team Description */}
             <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6">
+              <h2 className="text-3xl md:text-4xl font-h2 font-bold mb-6">
                 Our <span className="text-gradient">Team</span>
               </h2>
               <p className="text-lg text-muted-foreground max-w-4xl mx-auto leading-relaxed">
@@ -224,7 +224,7 @@ const WhoWeAre = () => {
                         </span>
                       </div>
                     </div>
-                    <h3 className="font-heading text-xl font-semibold text-foreground group-hover:text-primary transition-colors">
+                    <h3 className="font-h3-h6 text-xl font-semibold text-foreground group-hover:text-primary transition-colors">
                       {agent.first_name} {agent.last_name}
                     </h3>
                     <p className="text-sm text-muted-foreground mt-1">{agent.role_title || "Agent"}</p>

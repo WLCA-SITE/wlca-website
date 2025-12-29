@@ -15,8 +15,10 @@ export default {
     },
     extend: {
       fontFamily: {
-        heading: ['Space Grotesk', 'sans-serif'],
-        body: ['Inter', 'sans-serif'],
+        h1: ['Poppins', 'sans-serif'],
+        h2: ['Montserrat', 'sans-serif'],
+        'h3-h6': ['Work Sans', 'sans-serif'],
+        body: ['Work Sans', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

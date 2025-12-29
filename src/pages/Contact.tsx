@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Mail, Phone, Send, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 const locations = [
   { city: "Milano", country: "Italy", icon: "🇮🇹" },
@@ -49,17 +50,36 @@ const Contact = () => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simulate form submission (inquiries table not yet created)
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    try {
+      const { error } = await supabase.from("inquiries").insert({
+        agent_id: agentId || null,
+        name: formData.name,
+        email: formData.email,
+        inquiry_type: formData.inquiryType || null,
+        message: formData.message || null,
+        source: "contact_form",
+        metadata: agentId ? { agent_id: agentId } : null,
+      });
 
-    toast({
-      title: "Message sent!",
-      description: "We will get back to you within 24 hours.",
-    });
+      if (error) throw error;
 
-    setIsSubmitted(true);
-    setFormData({ name: "", email: "", inquiryType: "", message: "" });
-    setIsSubmitting(false);
+      toast({
+        title: "Message sent!",
+        description: "We will get back to you within 24 hours.",
+      });
+
+      setIsSubmitted(true);
+      setFormData({ name: "", email: "", inquiryType: "", message: "" });
+    } catch (err: unknown) {
+      console.error("Inquiry submit error:", err);
+      toast({
+        title: "Submission failed",
+        description: err instanceof Error ? err.message : "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -71,7 +91,7 @@ const Contact = () => {
           <span className="text-sm uppercase tracking-wider text-muted-foreground mb-4 block">
             Let's Connect
           </span>
-          <h1 className="font-heading text-5xl md:text-6xl lg:text-7xl font-bold">
+          <h1 className="font-h1 text-5xl md:text-6xl lg:text-7xl font-bold">
             <span className="text-primary">Together</span>
           </h1>
           <p className="mt-6 text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -101,7 +121,7 @@ const Contact = () => {
 
               {/* Locations */}
               <div>
-                <h3 className="font-heading text-lg font-semibold text-foreground mb-4">
+                <h3 className="font-h3-h6 text-lg font-semibold text-foreground mb-4">
                   Our Locations
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
@@ -139,7 +159,7 @@ const Contact = () => {
             <div className="lg:col-span-3">
               <div className="bg-card p-8 md:p-10 rounded-2xl border border-border">
                 <div className="mb-8">
-                  <h3 className="font-heading text-2xl font-bold text-foreground">
+                  <h3 className="font-h3-h6 text-2xl font-bold text-foreground">
                     Send a <span className="text-primary">Message</span>
                   </h3>
                   <p className="text-muted-foreground mt-2">
@@ -152,7 +172,7 @@ const Contact = () => {
                     <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
                       <CheckCircle className="w-8 h-8 text-primary" />
                     </div>
-                    <h4 className="font-heading text-xl font-semibold text-foreground mb-2">
+                    <h4 className="font-h3-h6 text-xl font-semibold text-foreground mb-2">
                       Thank you!
                     </h4>
                     <p className="text-muted-foreground mb-6">

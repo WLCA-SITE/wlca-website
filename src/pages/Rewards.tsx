@@ -15,7 +15,7 @@ export default function Rewards() {
               <Gift className="w-4 h-4 text-primary" />
               <span className="text-sm font-medium text-primary">Referral Rewards Program</span>
             </div>
-            <h1 className="text-4xl md:text-6xl font-heading font-bold mb-6">
+            <h1 className="text-4xl md:text-6xl font-h1 font-bold mb-6">
               Because Good Work <br />
               <span className="text-gradient">Deserves to Be Shared</span>
             </h1>
@@ -39,7 +39,7 @@ export default function Rewards() {
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
                 <TrendingUp className="w-6 h-6 text-background" />
               </div>
-              <h2 className="text-3xl md:text-4xl font-heading font-bold">How It Works</h2>
+              <h2 className="text-3xl md:text-4xl font-h3-h6 font-bold">How It Works</h2>
             </div>
 
             <p className="text-lg text-muted-foreground mb-12 max-w-3xl">
@@ -54,10 +54,10 @@ export default function Rewards() {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-border bg-card">
-                        <th className="text-left px-6 py-4 font-heading font-semibold text-foreground">
+                        <th className="text-left px-6 py-4 font-h3-h6 font-semibold text-foreground">
                           Referral Result
                         </th>
-                        <th className="text-left px-6 py-4 font-heading font-semibold text-foreground">
+                        <th className="text-left px-6 py-4 font-h3-h6 font-semibold text-foreground">
                           Your Reward
                         </th>
                       </tr>
@@ -145,7 +145,7 @@ export default function Rewards() {
       <section className="section-padding bg-card/30">
         <div className="container-custom">
           <div className="max-w-5xl mx-auto">
-            <h2 className="text-3xl font-heading font-bold mb-8">Terms & Eligibility</h2>
+            <h2 className="text-3xl font-h3-h6 font-bold mb-8">Terms & Eligibility</h2>
             <div className="grid md:grid-cols-2 gap-6">
               {[
                 "Credits apply only to active clients in good standing.",
@@ -170,7 +170,7 @@ export default function Rewards() {
       <section className="section-padding">
         <div className="container-custom">
           <div className="max-w-5xl mx-auto">
-            <h2 className="text-3xl font-heading font-bold mb-12 text-center">What Our Clients Say</h2>
+            <h2 className="text-3xl font-h3-h6 font-bold mb-12 text-center">What Our Clients Say</h2>
             <div className="grid md:grid-cols-2 gap-8">
               <Card className="bg-gradient-to-br from-primary/5 to-background border-primary/20">
                 <CardContent className="p-8">
@@ -227,7 +227,7 @@ export default function Rewards() {
                   <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
                     <Link2 className="w-8 h-8 text-background" />
                   </div>
-                  <h3 className="text-xl font-heading font-semibold mb-3">Share Your Link</h3>
+                  <h3 className="text-xl font-h3-h6 font-semibold mb-3">Share Your Link</h3>
                   <p className="text-muted-foreground mb-6">
                     We'll provide you a personalized URL — all traffic is tracked automatically.
                   </p>
@@ -242,7 +242,7 @@ export default function Rewards() {
                   <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-secondary to-accent flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
                     <Mail className="w-8 h-8 text-background" />
                   </div>
-                  <h3 className="text-xl font-heading font-semibold mb-3">Make an Introduction</h3>
+                  <h3 className="text-xl font-h3-h6 font-semibold mb-3">Make an Introduction</h3>
                   <p className="text-muted-foreground mb-6">
                     Send a warm email connecting your contact to our team, and we'll take it from there.
                   </p>
@@ -260,7 +260,7 @@ export default function Rewards() {
       <section className="section-padding">
         <div className="container-custom">
           <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl font-heading font-bold mb-12">Frequently Asked Questions</h2>
+            <h2 className="text-3xl font-h3-h6 font-bold mb-12">Frequently Asked Questions</h2>
             <div className="space-y-8">
               {[
                 {
@@ -295,7 +295,7 @@ export default function Rewards() {
         <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
         <div className="container-custom relative z-10">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6 text-background">
+            <h2 className="text-3xl md:text-4xl font-h3-h6 font-bold mb-6 text-background">
               Keep the Momentum Going
             </h2>
             <p className="text-lg text-background/90 leading-relaxed mb-8">
@@ -306,7 +306,7 @@ export default function Rewards() {
             <p className="text-lg text-background/90 leading-relaxed mb-8">
               And in return, we honor your trust with tangible rewards that keep you moving forward, too.
             </p>
-            <p className="text-2xl font-heading font-semibold text-background mb-8">
+            <p className="text-2xl font-h3-h6 font-semibold text-background mb-8">
               Let's grow together — one referral at a time.
             </p>
             <Button asChild size="lg" className="bg-background text-primary hover:bg-background/90">

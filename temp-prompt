@@ -1,0 +1,242 @@
+please learn the workspace code base and then pick up where we left off here on the West Levy Agent Page
+
+---
+
+# West Levy — Agent Page
+
+## **Local Build, Premium Layout, Backend-Driven**
+
+---
+
+## 1. Canonical Agent Schema (DO NOT LET DESIGN LEAK)
+
+This is the **only surface area agents ever touch**.
+
+```ts
+// src/types/agent.ts
+export interface Agent {
+  id: string
+  firstName: string
+  lastName: string
+  titlePrimary: string
+  titleSecondary?: string
+  shortDescriptor?: string
+  bioLong: string
+  headshotUrl: string
+  accentImageUrl?: string
+  displayOrder: number
+  isActive: boolean
+}
+```
+
+**Hard rules**
+
+* No rich text
+* No HTML
+* No Markdown
+* No color/font/spacing fields
+* Images are URLs only
+
+If an agent wants “style”, they don’t get it.
+That is what keeps this luxury.
+
+---
+
+## 2. File Structure (Codex-Friendly)
+
+```txt
+src/
+ ├─ components/
+ │   ├─ agents/
+ │   │   ├─ AgentHero.tsx
+ │   │   ├─ AgentAuthority.tsx
+ │   │   ├─ AgentBio.tsx
+ │   │   ├─ AgentVisual.tsx
+ │   │   ├─ AgentNav.tsx
+ │   │   └─ AgentPage.tsx
+ │   └─ ui/
+ │       ├─ Section.tsx
+ │       ├─ Divider.tsx
+ │       └─ FadeIn.tsx
+ ├─ styles/
+ │   ├─ tokens.css
+ │   └─ agent.css
+ ├─ types/
+ │   └─ agent.ts
+ └─ pages/
+     └─ agents/[slug].tsx   (or equivalent router)
+```
+
+This keeps:
+
+* Codex deterministic
+* Claude Code enforceable
+* No “god components”
+
+---
+
+## 3. Design Tokens (LOCK THESE)
+
+```css
+/* styles/tokens.css */
+:root {
+  --color-bg: #0a0a0c;
+  --color-gold: #d9c07a;
+  --color-blue: #4ec4be;
+  --color-text: #f5f5f5;
+
+  --font-heading: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+
+  --section-max: 1200px;
+}
+```
+
+No agent data ever touches this file.
+
+---
+
+## 4. Hero Section (Authoritative, Automatic)
+
+```tsx
+// components/agents/AgentHero.tsx
+import { Agent } from '@/types/agent'
+
+export function AgentHero({ agent }: { agent: Agent }) {
+  return (
+    <section className="agent-hero">
+      <div className="agent-hero__text">
+        <h1>
+          <span className="gold">{agent.firstName}</span>{' '}
+          <span className="gold">{agent.lastName}</span>
+        </h1>
+
+        <h2>{agent.titlePrimary}</h2>
+
+        {agent.titleSecondary && (
+          <h3 className="blue">{agent.titleSecondary}</h3>
+        )}
+
+        {agent.shortDescriptor && (
+          <p className="descriptor">{agent.shortDescriptor}</p>
+        )}
+      </div>
+
+      <div className="agent-hero__image">
+        <img src={agent.headshotUrl} alt={`${agent.firstName} ${agent.lastName}`} />
+      </div>
+    </section>
+  )
+}
+```
+
+**Why this works**
+
+* Empty fields collapse cleanly
+* No conditional styling logic
+* No agent can break hierarchy
+
+---
+
+## 5. Authority Block (Intentional Redundancy)
+
+Luxury brands repeat power signals.
+This stays even if it feels “duplicative”.
+
+```tsx
+// components/agents/AgentAuthority.tsx
+export function AgentAuthority({ agent }: { agent: Agent }) {
+  return (
+    <section className="agent-authority">
+      <h2>{agent.firstName} {agent.lastName}</h2>
+      <div className="divider gold" />
+      <p>{agent.titlePrimary}</p>
+    </section>
+  )
+}
+```
+
+---
+
+## 6. Long-Form Bio (Editorial, Calm)
+
+```tsx
+// components/agents/AgentBio.tsx
+export function AgentBio({ bio }: { bio: string }) {
+  return (
+    <section className="agent-bio">
+      {bio.split('\n\n').map((para, i) => (
+        <p key={i}>{para}</p>
+      ))}
+    </section>
+  )
+}
+```
+
+* Plain text only
+* Paragraphs inferred
+* No truncation
+* No “Read more” nonsense
+
+---
+
+## 7. Optional Visual Reinforcement (Zero Risk)
+
+```tsx
+// components/agents/AgentVisual.tsx
+export function AgentVisual({ image }: { image?: string }) {
+  if (!image) return null
+
+  return (
+    <section className="agent-visual">
+      <img src={image} alt="" />
+    </section>
+  )
+}
+```
+
+If it’s missing, the page still feels finished.
+
+![Image](https://s3.envato.com/files/422714013/Frame%20122.__large_preview.png)
+
+![Image](https://artisticemagesphotography.com/wp-content/uploads/2025/07/Que-Executive-Branding-Headshot-Dallas-003.jpg)
+
+![Image](https://puroptima.com/wp-content/uploads/sites/10/image6-2.png)
+
+---
+
+## 8. Agent Navigation (System-Owned)
+
+Agents **never control order or visibility**.
+
+```ts
+agents
+  .filter(a => a.isActive)
+  .sort((a, b) => a.displayOrder - b.displayOrder)
+```
+
+* Active agent highlighted in gold
+* Names only
+* No avatars unless global decision
+
+---
+
+## 9. Page Composer (Single Source of Truth)
+
+```tsx
+// components/agents/AgentPage.tsx
+export function AgentPage({ agent, agents }: Props) {
+  return (
+    <>
+      <AgentHero agent={agent} />
+      <AgentAuthority agent={agent} />
+      <AgentBio bio={agent.bioLong} />
+      <AgentVisual image={agent.accentImageUrl} />
+      <AgentNav agents={agents} currentId={agent.id} />
+      <GlobalCTA />
+    </>
+  )
+}
+```
+
+---

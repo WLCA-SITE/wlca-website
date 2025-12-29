@@ -4,8 +4,8 @@ export const homeCopy = {
     h2: "We build visibility engines for brands who move culture forward.",
     body:
       "Rooted in media strategy and powered by creative innovation, West Levy Creative transforms how brands are seen, heard, and remembered. From emerging founders to legacy names, we architect visibility systems that turn credibility into capital — one headline, one story, one moment at a time.",
-    ctaLabel: "Start Your Visibility Journey →",
-    ctaHref: "/pricing",
+    ctaLabel: "Start Your Visibility Journey",
+    ctaHref: "#packages",
   },
 
   philosophy: {

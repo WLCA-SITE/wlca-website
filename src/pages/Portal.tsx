@@ -47,6 +47,7 @@ const Portal = () => {
   const [profileLoading, setProfileLoading] = useState(true);
   const [deleteStep, setDeleteStep] = useState(0);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [hasSavedOnboarding, setHasSavedOnboarding] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -72,6 +73,23 @@ const Portal = () => {
       navigate("/auth");
     }
   }, [loading, isAuthenticated, navigate]);
+
+  // Check for saved onboarding data
+  useEffect(() => {
+    const STORAGE_KEY = "westlevy_onboarding_draft";
+    try {
+      const savedData = localStorage.getItem(STORAGE_KEY);
+      if (savedData) {
+        const parsed = JSON.parse(savedData);
+        // Check if data is recent (within last 7 days)
+        const timestamp = parsed.timestamp ? new Date(parsed.timestamp) : null;
+        const isRecent = timestamp && (Date.now() - timestamp.getTime()) < 7 * 24 * 60 * 60 * 1000;
+        setHasSavedOnboarding(isRecent && !!parsed.formData);
+      }
+    } catch (error) {
+      console.error("Failed to check onboarding data:", error);
+    }
+  }, [agentProfile]);
 
   useEffect(() => {
     const fetchAgentProfile = async () => {
@@ -123,10 +141,10 @@ const Portal = () => {
       setDeleteStep(0);
       setDeleteConfirmText("");
       setAgentProfile(null); // Clear profile state
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error deleting profile",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to delete profile",
         variant: "destructive",
       });
     }
@@ -160,8 +178,8 @@ const Portal = () => {
               <p className="text-muted-foreground text-sm">
                 {agentProfile ? "Welcome back," : "Hello,"}
               </p>
-              <h1 className="font-heading text-2xl md:text-3xl font-bold text-foreground">
-                {getDisplayName()}
+              <h1 className="font-h3-h6 text-2xl md:text-3xl font-bold text-foreground">
+                {agentProfile?.first_name || getDisplayName()}
               </h1>
               {agentProfile && agentProfile.profile_completeness < 100 && (
                 <p className="text-sm text-muted-foreground mt-1">
@@ -197,15 +215,32 @@ const Portal = () => {
                       <Sparkles className="w-6 h-6 text-primary" />
                     </div>
                     <div className="flex-1">
-                      <h2 className="font-heading text-xl font-semibold text-foreground">
+                      <h2 className="font-h3-h6 text-xl font-semibold text-foreground">
                         Complete Your Agent Profile
                       </h2>
                       <p className="text-muted-foreground mt-1 mb-4">
-                        Set up your profile to start receiving bookings and inquiries.
+                        {hasSavedOnboarding
+                          ? "You have saved progress. Continue where you left off to complete your profile."
+                          : "Set up your profile to start receiving bookings and inquiries."}
                       </p>
+                      {hasSavedOnboarding && (
+                        <p className="text-xs text-green-600 dark:text-green-400 mb-4 flex items-center gap-1">
+                          <CheckCircle className="w-3 h-3" />
+                          Your progress is saved and ready to resume
+                        </p>
+                      )}
                       <Button asChild className="bg-primary text-primary-foreground">
                         <Link to="/portal/onboarding">
-                          Start Setup <ArrowRight className="w-4 h-4 ml-2" />
+                          {hasSavedOnboarding ? (
+                            <>
+                              <ArrowRight className="w-4 h-4 mr-2" />
+                              Resume Setup
+                            </>
+                          ) : (
+                            <>
+                              Start Setup <ArrowRight className="w-4 h-4 ml-2" />
+                            </>
+                          )}
                         </Link>
                       </Button>
                     </div>
@@ -214,7 +249,7 @@ const Portal = () => {
               ) : (
                 <div className="bg-card p-8 rounded-2xl border border-border">
                   <div className="flex items-center justify-between mb-6">
-                    <h2 className="font-heading text-xl font-semibold text-foreground">
+                    <h2 className="font-h3-h6 text-xl font-semibold text-foreground">
                       Your Profile
                     </h2>
                     <span className={`px-3 py-1 rounded-full text-sm font-medium ${
@@ -333,7 +368,7 @@ const Portal = () => {
                   className="p-6 bg-card rounded-xl border border-border hover:border-primary/50 transition-colors group"
                 >
                   <User className="w-8 h-8 text-primary mb-4" />
-                  <h3 className="font-heading font-semibold text-foreground group-hover:text-primary transition-colors">
+                  <h3 className="font-h3-h6 font-semibold text-foreground group-hover:text-primary transition-colors">
                     Edit Profile
                   </h3>
                   <p className="text-sm text-muted-foreground mt-1">
@@ -345,7 +380,7 @@ const Portal = () => {
                   className="p-6 bg-card rounded-xl border border-border hover:border-primary/50 transition-colors group"
                 >
                   <Settings className="w-8 h-8 text-secondary mb-4" />
-                  <h3 className="font-heading font-semibold text-foreground group-hover:text-primary transition-colors">
+                  <h3 className="font-h3-h6 font-semibold text-foreground group-hover:text-primary transition-colors">
                     Booking Settings
                   </h3>
                   <p className="text-sm text-muted-foreground mt-1">
@@ -357,7 +392,7 @@ const Portal = () => {
                   className="p-6 bg-card rounded-xl border border-border hover:border-primary/50 transition-colors group"
                 >
                   <Mail className="w-8 h-8 text-accent mb-4" />
-                  <h3 className="font-heading font-semibold text-foreground group-hover:text-primary transition-colors">
+                  <h3 className="font-h3-h6 font-semibold text-foreground group-hover:text-primary transition-colors">
                     Inquiries
                   </h3>
                   <p className="text-sm text-muted-foreground mt-1">
@@ -369,7 +404,7 @@ const Portal = () => {
                   className="p-6 bg-card rounded-xl border border-border hover:border-primary/50 transition-colors group"
                 >
                   <Calendar className="w-8 h-8 text-primary mb-4" />
-                  <h3 className="font-heading font-semibold text-foreground group-hover:text-primary transition-colors">
+                  <h3 className="font-h3-h6 font-semibold text-foreground group-hover:text-primary transition-colors">
                     Booking Stats
                   </h3>
                   <p className="text-sm text-muted-foreground mt-1">
@@ -383,7 +418,7 @@ const Portal = () => {
             <div className="space-y-6">
               {/* Completion Checklist */}
               <div className="bg-card p-6 rounded-xl border border-border">
-                <h3 className="font-heading font-semibold text-foreground mb-4">
+                <h3 className="font-h3-h6 font-semibold text-foreground mb-4">
                   Getting Started
                 </h3>
                 <div className="space-y-3">
@@ -404,7 +439,7 @@ const Portal = () => {
 
               {/* Help */}
               <div className="bg-card p-6 rounded-xl border border-border">
-                <h3 className="font-heading font-semibold text-foreground mb-2">
+                <h3 className="font-h3-h6 font-semibold text-foreground mb-2">
                   Need Help?
                 </h3>
                 <p className="text-sm text-muted-foreground mb-4">

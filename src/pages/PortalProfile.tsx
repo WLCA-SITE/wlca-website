@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
@@ -62,13 +62,7 @@ const PortalProfile = () => {
     }
   }, [authLoading, isAuthenticated, navigate]);
 
-  useEffect(() => {
-    if (user) {
-      fetchProfileData();
-    }
-  }, [user]);
-
-  const fetchProfileData = async () => {
+  const fetchProfileData = useCallback(async () => {
     if (!user) return;
 
     try {
@@ -125,17 +119,23 @@ const PortalProfile = () => {
       if (mediaRes.data) setMedia(mediaRes.data);
       if (socialsRes.data) setSocials(socialsRes.data);
       if (sectionsRes.data) setSections(sectionsRes.data);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error fetching profile:", error);
       toast({
         title: "Error loading profile",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to load profile",
         variant: "destructive",
       });
     } finally {
       setLoading(false);
     }
-  };
+  }, [user, toast, navigate]);
+
+  useEffect(() => {
+    if (user) {
+      fetchProfileData();
+    }
+  }, [user, fetchProfileData]);
 
   const calculateCompleteness = () => {
     let filledFields = 0;
@@ -196,10 +196,10 @@ const PortalProfile = () => {
       });
 
       fetchProfileData();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error saving",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to save basic info",
         variant: "destructive",
       });
     } finally {
@@ -227,10 +227,10 @@ const PortalProfile = () => {
         title: "Saved",
         description: "Bio updated successfully.",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error saving",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to save bio",
         variant: "destructive",
       });
     } finally {
@@ -263,10 +263,10 @@ const PortalProfile = () => {
         title: "Saved",
         description: "Contact info updated successfully.",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error saving",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to save contact info",
         variant: "destructive",
       });
     } finally {
@@ -308,10 +308,10 @@ const PortalProfile = () => {
       });
 
       await fetchProfileData();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to update publish state",
         variant: "destructive",
       });
     }
@@ -320,7 +320,15 @@ const PortalProfile = () => {
   const handleImageUpload = async (url: string, imageType: 'banner' | 'portrait' | 'achievement' | 'expertise' = 'portrait') => {
     if (!profile) return;
 
+    let uploadedFilePath: string | null = null;
+
     try {
+      // Extract file path for potential cleanup
+      const urlParts = url.split('/agent-images/');
+      if (urlParts.length > 1) {
+        uploadedFilePath = urlParts[1].split('?')[0];
+      }
+
       // Determine sort order based on type
       const sortOrderMap = {
         'banner': -1,
@@ -366,10 +374,22 @@ const PortalProfile = () => {
 
       await fetchProfileData();
       await updateCompleteness();
-    } catch (error: any) {
+    } catch (error: unknown) {
+      // Rollback: Delete uploaded file if database operation failed
+      if (uploadedFilePath && profile?.user_id) {
+        try {
+          await supabase.storage
+            .from('agent-images')
+            .remove([uploadedFilePath]);
+          console.log("Rolled back uploaded file due to database error");
+        } catch (cleanupError) {
+          console.error("Cleanup failed:", cleanupError);
+        }
+      }
+
       toast({
         title: "Error",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to save image",
         variant: "destructive",
       });
     }
@@ -396,10 +416,10 @@ const PortalProfile = () => {
       });
 
       fetchProfileData();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to update primary image",
         variant: "destructive",
       });
     }
@@ -409,6 +429,10 @@ const PortalProfile = () => {
     if (!confirm("Are you sure you want to delete this image?")) return;
 
     try {
+      // Get image URL before deleting
+      const imageToDelete = media.find(m => m.id === imageId);
+
+      // Delete from database
       const { error } = await supabase
         .from("agent_media")
         .delete()
@@ -416,16 +440,34 @@ const PortalProfile = () => {
 
       if (error) throw error;
 
+      // Clean up storage file if URL exists
+      if (imageToDelete?.url && profile?.user_id) {
+        try {
+          // Extract path from public URL
+          const urlParts = imageToDelete.url.split('/agent-images/');
+          if (urlParts.length > 1) {
+            const filePath = urlParts[1].split('?')[0]; // Remove query params
+
+            await supabase.storage
+              .from('agent-images')
+              .remove([filePath]);
+          }
+        } catch (storageError) {
+          console.warn("Storage cleanup warning:", storageError);
+          // Don't fail the operation if storage cleanup fails
+        }
+      }
+
       toast({
         title: "Image deleted",
       });
 
       await fetchProfileData();
       await updateCompleteness();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Error",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Failed to delete image",
         variant: "destructive",
       });
     }
@@ -436,7 +478,15 @@ const PortalProfile = () => {
   };
 
   const addBioParagraph = () => {
-    setFullBio([...fullBio, ""]);
+    if (fullBio.length < 10) {
+      setFullBio([...fullBio, ""]);
+    } else {
+      toast({
+        title: "Maximum paragraphs reached",
+        description: "You can have up to 10 bio paragraphs.",
+        variant: "destructive",
+      });
+    }
   };
 
   const updateBioParagraph = (index: number, value: string) => {
@@ -744,7 +794,7 @@ const PortalProfile = () => {
                     </div>
                   )}
                   <ImageUpload
-                    userId={profile.id}
+                    userId={profile.user_id}
                     onUploadComplete={(url) => handleImageUpload(url, 'banner')}
                     defaultAspectRatio="16:9"
                   />
@@ -776,7 +826,7 @@ const PortalProfile = () => {
                     </div>
                   )}
                   <ImageUpload
-                    userId={profile.id}
+                    userId={profile.user_id}
                     onUploadComplete={(url) => handleImageUpload(url, 'portrait')}
                     defaultAspectRatio="4:5"
                   />
@@ -808,7 +858,7 @@ const PortalProfile = () => {
                     </div>
                   )}
                   <ImageUpload
-                    userId={profile.id}
+                    userId={profile.user_id}
                     onUploadComplete={(url) => handleImageUpload(url, 'achievement')}
                     defaultAspectRatio="4:5"
                   />
@@ -840,7 +890,7 @@ const PortalProfile = () => {
                     </div>
                   )}
                   <ImageUpload
-                    userId={profile.id}
+                    userId={profile.user_id}
                     onUploadComplete={(url) => handleImageUpload(url, 'expertise')}
                     defaultAspectRatio="4:5"
                   />

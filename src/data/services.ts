@@ -1,10 +1,21 @@
+export interface ServiceDetail {
+  id: string;
+  name: string;
+  shortDescription: string;
+  fullDescriptionPath: string;
+}
+
 export interface PricingTier {
   id: string;
   name: string;
   tagline: string;
-  price: number;
+  monthlyPrice: number;
+  yearlyPrice: number;
   currency: string;
-  interval: string;
+  stripePriceIds: {
+    monthly: string;
+    yearly: string;
+  };
   description: string;
   features: string[];
   highlighted?: boolean;
@@ -15,9 +26,13 @@ export const pricingTiers: PricingTier[] = [
     id: "foundation",
     name: "Foundation",
     tagline: "The Launch Experience",
-    price: 400,
+    monthlyPrice: 400,
+    yearlyPrice: 4000, // ~17% discount (€4800 → €4000)
     currency: "€",
-    interval: "month",
+    stripePriceIds: {
+      monthly: "price_foundation_monthly", // Replace with actual Stripe Price ID
+      yearly: "price_foundation_yearly"    // Replace with actual Stripe Price ID
+    },
     description: "Entry-level visibility partnership providing foundational PR momentum for early-stage brands and creators.",
     features: [
       "Guaranteed minimum of one podcast or editorial feature per month",
@@ -33,9 +48,13 @@ export const pricingTiers: PricingTier[] = [
     id: "ascent",
     name: "Ascent",
     tagline: "Visibility Builder",
-    price: 600,
+    monthlyPrice: 600,
+    yearlyPrice: 6000, // ~17% discount (€7200 → €6000)
     currency: "€",
-    interval: "month",
+    stripePriceIds: {
+      monthly: "price_ascent_monthly",
+      yearly: "price_ascent_yearly"
+    },
     description: "Visibility partnership providing enhanced PR momentum for growing brands and creators.",
     features: [
       "Guaranteed minimum of two podcast or editorial features per month",
@@ -51,9 +70,13 @@ export const pricingTiers: PricingTier[] = [
     id: "apex",
     name: "Apex",
     tagline: "Creative Influence Engine",
-    price: 800,
+    monthlyPrice: 800,
+    yearlyPrice: 8000, // ~17% discount (€9600 → €8000)
     currency: "€",
-    interval: "month",
+    stripePriceIds: {
+      monthly: "price_apex_monthly",
+      yearly: "price_apex_yearly"
+    },
     description: "Premium visibility partnership for brands ready to scale their influence.",
     highlighted: true,
     features: [
@@ -70,9 +93,13 @@ export const pricingTiers: PricingTier[] = [
     id: "legacy",
     name: "Legacy",
     tagline: "Full Creative Partnership",
-    price: 1000,
+    monthlyPrice: 1000,
+    yearlyPrice: 10000, // ~17% discount (€12000 → €10000)
     currency: "€",
-    interval: "month",
+    stripePriceIds: {
+      monthly: "price_legacy_monthly",
+      yearly: "price_legacy_yearly"
+    },
     description: "Comprehensive creative partnership for brands committed to long-term visibility and influence.",
     features: [
       "Guaranteed minimum of two podcast or editorial bookings per month",
@@ -103,3 +130,72 @@ export const referralProgram = {
   ],
   note: "There's no limit — each referral earns another discount. Referral credits apply to active clients in good standing and are valid for one billing cycle per referred client."
 };
+
+export const serviceDetails: ServiceDetail[] = [
+  {
+    id: "podcast-editorial-features",
+    name: "Podcast & Editorial Features",
+    shortDescription: "Guaranteed placements on relevant podcasts and editorial publications to amplify your brand voice.",
+    fullDescriptionPath: "/services/podcast-editorial-features"
+  },
+  {
+    id: "press-releases",
+    name: "Press Releases",
+    shortDescription: "Custom-crafted press releases in APA style, SEO-optimized for maximum visibility and distribution.",
+    fullDescriptionPath: "/services/press-releases"
+  },
+  {
+    id: "brand-messaging",
+    name: "Brand Story & Messaging",
+    shortDescription: "Strategic refinement of your brand narrative, messaging audit, and media angle development.",
+    fullDescriptionPath: "/services/brand-messaging"
+  },
+  {
+    id: "media-lists",
+    name: "Media Lists & Tracking",
+    shortDescription: "Curated media contact lists with tracking dashboards to monitor your visibility progress.",
+    fullDescriptionPath: "/services/media-lists"
+  },
+  {
+    id: "performance-reporting",
+    name: "Performance Reporting",
+    shortDescription: "Comprehensive analytics and monthly snapshots showing the impact of your visibility efforts.",
+    fullDescriptionPath: "/services/performance-reporting"
+  },
+  {
+    id: "epk-media-kit",
+    name: "EPK / Media Kit",
+    shortDescription: "Professional electronic press kit with updates based on your prepay term (€300 value included).",
+    fullDescriptionPath: "/services/epk-media-kit"
+  },
+  {
+    id: "strategy-calls",
+    name: "Strategy Calls with Heather Wing",
+    shortDescription: "Regular Zoom sessions with Heather Wing to align on goals, review progress, and optimize strategy.",
+    fullDescriptionPath: "/services/strategy-calls"
+  },
+  {
+    id: "editorial-placements",
+    name: "Editorial Placements & Brand Mentions",
+    shortDescription: "Secured placements and brand mentions in relevant publications to build credibility and reach.",
+    fullDescriptionPath: "/services/editorial-placements"
+  },
+  {
+    id: "influencer-collaborations",
+    name: "Influencer & Podcast Collaborations",
+    shortDescription: "Strategic partnerships with influencers and podcasters aligned with your brand values.",
+    fullDescriptionPath: "/services/influencer-collaborations"
+  },
+  {
+    id: "content-strategy",
+    name: "Content Strategy & SEO Alignment",
+    shortDescription: "Integrated content planning optimized for search engines and aligned with your visibility goals.",
+    fullDescriptionPath: "/services/content-strategy"
+  },
+  {
+    id: "dedicated-support",
+    name: "Dedicated Strategist & Account Support",
+    shortDescription: "Your own dedicated strategist providing personalized support throughout your partnership.",
+    fullDescriptionPath: "/services/dedicated-support"
+  }
+];

@@ -22,6 +22,8 @@ const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [signupSuccess, setSignupSuccess] = useState(false);
+  const [signupEmail, setSignupEmail] = useState("");
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -95,11 +97,13 @@ const Auth = () => {
           description: "You've been signed in successfully.",
         });
       } else {
+        const redirectTo = `${window.location.origin}/portal/onboarding`;
+
         const { error } = await supabase.auth.signUp({
           email: formData.email,
           password: formData.password,
           options: {
-            emailRedirectTo: `${window.location.origin}/portal`,
+            emailRedirectTo: redirectTo,
             data: {
               full_name: formData.fullName,
             },
@@ -108,9 +112,12 @@ const Auth = () => {
         
         if (error) throw error;
         
+        setSignupSuccess(true);
+        setSignupEmail(formData.email);
+        setFormData({ email: "", password: "", fullName: "" });
         toast({
-          title: "Account created!",
-          description: "You can now access your portal.",
+          title: "Check your email",
+          description: "We sent a verification link to finish creating your account.",
         });
       }
     } catch (error: unknown) {
@@ -138,7 +145,7 @@ const Auth = () => {
       <section className="relative py-24 md:py-32 bg-card overflow-hidden">
         <div className="absolute inset-0 gradient-glow opacity-40" />
         <div className="container-custom relative z-10 text-center">
-          <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold">
+          <h1 className="font-h1 text-4xl md:text-5xl lg:text-6xl font-bold">
             Agent <span className="text-primary">Portal</span>
           </h1>
           <p className="mt-4 text-muted-foreground max-w-md mx-auto">
@@ -156,7 +163,10 @@ const Auth = () => {
             {/* Tabs */}
             <div className="flex gap-2 mb-8">
               <button
-                onClick={() => setIsLogin(true)}
+                onClick={() => {
+                  setIsLogin(true);
+                  setSignupSuccess(false);
+                }}
                 className={`flex-1 py-3 rounded-lg font-medium transition-colors ${
                   isLogin
                     ? "bg-primary text-primary-foreground"
@@ -166,7 +176,10 @@ const Auth = () => {
                 Sign In
               </button>
               <button
-                onClick={() => setIsLogin(false)}
+                onClick={() => {
+                  setIsLogin(false);
+                  setSignupSuccess(false);
+                }}
                 className={`flex-1 py-3 rounded-lg font-medium transition-colors ${
                   !isLogin
                     ? "bg-primary text-primary-foreground"
@@ -177,100 +190,133 @@ const Auth = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {!isLogin && (
+            {signupSuccess && !isLogin ? (
+              <div className="space-y-4 text-center">
+                <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold text-xl mx-auto">
+                  ✓
+                </div>
+                <h2 className="font-h3-h6 text-xl font-semibold text-foreground">
+                  Verify your email
+                </h2>
+                <p className="text-muted-foreground">
+                  We sent a verification link to <span className="font-medium text-foreground">{signupEmail}</span>.
+                  Open the email from West Levy Creative Agency to confirm your account.
+                </p>
+                <ul className="text-sm text-muted-foreground space-y-1 text-left">
+                  <li>• Check spam or promotions if you don’t see it.</li>
+                  <li>• Click the link to be redirected to onboarding.</li>
+                  <li>• Need help? Contact hello@westlevy.com.</li>
+                </ul>
+                <div className="pt-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      setSignupSuccess(false);
+                      setIsLogin(true);
+                    }}
+                    className="w-full"
+                  >
+                    Back to Sign In
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-6">
+                {!isLogin && (
+                  <div>
+                    <Label htmlFor="fullName" className="text-foreground">
+                      Full Name
+                    </Label>
+                    <div className="relative mt-2">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                      <Input
+                        id="fullName"
+                        placeholder="Your full name"
+                        value={formData.fullName}
+                        onChange={(e) =>
+                          setFormData({ ...formData, fullName: e.target.value })
+                        }
+                        className="pl-10 bg-background border-border"
+                      />
+                    </div>
+                    {errors.fullName && (
+                      <p className="text-sm text-destructive mt-1">{errors.fullName}</p>
+                    )}
+                  </div>
+                )}
+
                 <div>
-                  <Label htmlFor="fullName" className="text-foreground">
-                    Full Name
+                  <Label htmlFor="email" className="text-foreground">
+                    Email Address
                   </Label>
                   <div className="relative mt-2">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <Input
-                      id="fullName"
-                      placeholder="Your full name"
-                      value={formData.fullName}
+                      id="email"
+                      type="email"
+                      placeholder="you@example.com"
+                      value={formData.email}
                       onChange={(e) =>
-                        setFormData({ ...formData, fullName: e.target.value })
+                        setFormData({ ...formData, email: e.target.value })
                       }
                       className="pl-10 bg-background border-border"
                     />
                   </div>
-                  {errors.fullName && (
-                    <p className="text-sm text-destructive mt-1">{errors.fullName}</p>
+                  {errors.email && (
+                    <p className="text-sm text-destructive mt-1">{errors.email}</p>
                   )}
                 </div>
-              )}
 
-              <div>
-                <Label htmlFor="email" className="text-foreground">
-                  Email Address
-                </Label>
-                <div className="relative mt-2">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="you@example.com"
-                    value={formData.email}
-                    onChange={(e) =>
-                      setFormData({ ...formData, email: e.target.value })
-                    }
-                    className="pl-10 bg-background border-border"
-                  />
+                <div>
+                  <Label htmlFor="password" className="text-foreground">
+                    Password
+                  </Label>
+                  <div className="relative mt-2">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="••••••••"
+                      value={formData.password}
+                      onChange={(e) =>
+                        setFormData({ ...formData, password: e.target.value })
+                      }
+                      className="pl-10 pr-10 bg-background border-border"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="w-5 h-5" />
+                      ) : (
+                        <Eye className="w-5 h-5" />
+                      )}
+                    </button>
+                  </div>
+                  {errors.password && (
+                    <p className="text-sm text-destructive mt-1">{errors.password}</p>
+                  )}
                 </div>
-                {errors.email && (
-                  <p className="text-sm text-destructive mt-1">{errors.email}</p>
-                )}
-              </div>
 
-              <div>
-                <Label htmlFor="password" className="text-foreground">
-                  Password
-                </Label>
-                <div className="relative mt-2">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-                  <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="••••••••"
-                    value={formData.password}
-                    onChange={(e) =>
-                      setFormData({ ...formData, password: e.target.value })
-                    }
-                    className="pl-10 pr-10 bg-background border-border"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="w-5 h-5" />
-                    ) : (
-                      <Eye className="w-5 h-5" />
-                    )}
-                  </button>
-                </div>
-                {errors.password && (
-                  <p className="text-sm text-destructive mt-1">{errors.password}</p>
-                )}
-              </div>
-
-              <Button
-                type="submit"
-                disabled={isLoading}
-                className="w-full bg-primary text-primary-foreground h-12"
-              >
-                {isLoading ? (
-                  "Please wait..."
-                ) : (
-                  <>
-                    {isLogin ? "Sign In" : "Create Account"}
-                    <ArrowRight className="w-5 h-5 ml-2" />
-                  </>
-                )}
-              </Button>
-            </form>
+                <Button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full bg-primary text-primary-foreground h-12"
+                >
+                  {isLoading ? (
+                    "Please wait..."
+                  ) : (
+                    <>
+                      {isLogin ? "Sign In" : "Create Account"}
+                      <ArrowRight className="w-5 h-5 ml-2" />
+                    </>
+                  )}
+                </Button>
+              </form>
+            )}
 
             <p className="text-center text-sm text-muted-foreground mt-6">
               {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}

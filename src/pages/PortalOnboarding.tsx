@@ -50,6 +50,7 @@ const PortalOnboarding = () => {
 
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasRestoredData, setHasRestoredData] = useState(false);
   const [formData, setFormData] = useState({
     honorific: "",
     firstName: "",
@@ -67,29 +68,45 @@ const PortalOnboarding = () => {
     portfolioLabel: "",
   });
 
-  // Restore form data from localStorage on mount
+  // Restore form data from localStorage on mount (only once)
   useEffect(() => {
+    if (hasRestoredData) return; // Prevent multiple restorations
+
     try {
       const savedData = localStorage.getItem(STORAGE_KEY);
       if (savedData) {
         const parsed = JSON.parse(savedData);
-        if (parsed.formData) {
-          setFormData(parsed.formData);
-        }
-        if (parsed.currentStep) {
-          setCurrentStep(parsed.currentStep);
-        }
 
-        // Show notification that progress was restored
-        toast({
-          title: "Progress restored",
-          description: "Your onboarding progress has been restored from your last session.",
-        });
+        // Check if data is recent (within last 7 days)
+        const timestamp = parsed.timestamp ? new Date(parsed.timestamp) : null;
+        const isRecent = timestamp && (Date.now() - timestamp.getTime()) < 7 * 24 * 60 * 60 * 1000;
+
+        if (isRecent && parsed.formData) {
+          setFormData(parsed.formData);
+
+          if (parsed.currentStep) {
+            setCurrentStep(parsed.currentStep);
+          }
+
+          // Show notification that progress was restored
+          toast({
+            title: "Progress restored",
+            description: "Your onboarding progress has been restored from your last session.",
+          });
+
+          setHasRestoredData(true);
+        } else if (!isRecent) {
+          // Clear old data
+          localStorage.removeItem(STORAGE_KEY);
+        }
       }
     } catch (error) {
       console.error("Failed to restore onboarding data:", error);
+      // Clear corrupted data
+      localStorage.removeItem(STORAGE_KEY);
     }
-  }, [toast]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Run only once on mount
 
   // Save form data to localStorage whenever it changes
   useEffect(() => {
@@ -166,12 +183,51 @@ const PortalOnboarding = () => {
     setIsSubmitting(true);
 
     try {
+      // Check for existing profile first
+      const { data: existingProfile } = await supabase
+        .from("agent_profiles")
+        .select("id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (existingProfile) {
+        toast({
+          title: "Profile already exists",
+          description: "Redirecting to your profile editor.",
+        });
+        navigate("/portal/profile");
+        return;
+      }
+
+      // Generate unique slug
+      const baseSlug = generateSlug(formData.firstName, formData.lastName);
+      let slug = baseSlug;
+      let slugAttempt = 0;
+
+      // Check for slug uniqueness and append number if needed
+      while (slugAttempt < 10) {
+        const { data: slugExists } = await supabase
+          .from("agent_profiles")
+          .select("slug")
+          .eq("slug", slug)
+          .maybeSingle();
+
+        if (!slugExists) break;
+
+        slugAttempt++;
+        slug = `${baseSlug}-${slugAttempt}`;
+      }
+
+      if (slugAttempt >= 10) {
+        throw new Error("Unable to generate unique profile URL. Please try a different name.");
+      }
+
       // Create agent profile
       const { error: profileError } = await supabase
         .from("agent_profiles")
         .insert({
           user_id: user.id,
-          slug: generateSlug(formData.firstName, formData.lastName),
+          slug: slug,
           honorific: formData.honorific || null,
           first_name: formData.firstName,
           last_name: formData.lastName,
@@ -191,13 +247,24 @@ const PortalOnboarding = () => {
 
       if (profileError) throw profileError;
 
-      // Add agent role to user
-      await supabase
+      // Add agent role to user (upsert to handle existing)
+      const { error: roleError } = await supabase
         .from("user_roles")
-        .insert({
-          user_id: user.id,
-          role: "agent",
-        });
+        .upsert(
+          {
+            user_id: user.id,
+            role: "agent",
+          },
+          {
+            onConflict: "user_id,role",
+            ignoreDuplicates: true
+          }
+        );
+
+      // Don't fail entire operation if role already exists
+      if (roleError && !roleError.message.includes("duplicate")) {
+        console.warn("Role assignment warning:", roleError);
+      }
 
       toast({
         title: "Profile created!",
@@ -213,9 +280,21 @@ const PortalOnboarding = () => {
 
       navigate("/portal");
     } catch (error: unknown) {
+      console.error("Profile creation error:", error);
+
+      let errorMessage = "Failed to create profile. Please try again.";
+
+      if (error instanceof Error) {
+        if (error.message.includes("duplicate key") || error.message.includes("unique")) {
+          errorMessage = "A profile with this information already exists. Please try a different name or contact support.";
+        } else {
+          errorMessage = error.message;
+        }
+      }
+
       toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to create profile. Please try again.",
+        title: "Error creating profile",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
@@ -234,6 +313,10 @@ const PortalOnboarding = () => {
             </h1>
             <p className="text-muted-foreground mt-2">
               Complete these steps to start receiving bookings
+            </p>
+            <p className="text-xs text-green-600 dark:text-green-400 mt-1 flex items-center justify-center gap-1">
+              <CheckCircle className="w-3 h-3" />
+              Your progress is automatically saved
             </p>
           </div>
 

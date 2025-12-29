@@ -54,6 +54,7 @@ export type Database = {
       }
       agent_profiles: {
         Row: {
+          honorific: string | null
           calendly_url: string | null
           contact_email: string | null
           created_at: string
@@ -77,6 +78,7 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          honorific?: string | null
           calendly_url?: string | null
           contact_email?: string | null
           created_at?: string
@@ -100,6 +102,7 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          honorific?: string | null
           calendly_url?: string | null
           contact_email?: string | null
           created_at?: string
@@ -196,6 +199,80 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      inquiries: {
+        Row: {
+          id: string
+          agent_id: string | null
+          name: string
+          email: string
+          inquiry_type: string | null
+          message: string | null
+          source: string | null
+          metadata: Json | null
+          status: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          agent_id?: string | null
+          name: string
+          email: string
+          inquiry_type?: string | null
+          message?: string | null
+          source?: string | null
+          metadata?: Json | null
+          status?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          agent_id?: string | null
+          name?: string
+          email?: string
+          inquiry_type?: string | null
+          message?: string | null
+          source?: string | null
+          metadata?: Json | null
+          status?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inquiries_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "agent_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_pages: {
+        Row: {
+          slug: string
+          title: string
+          body_json: Json
+          published: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          slug: string
+          title: string
+          body_json: Json
+          published?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          slug?: string
+          title?: string
+          body_json?: Json
+          published?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       profiles: {
         Row: {

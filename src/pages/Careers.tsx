@@ -72,7 +72,7 @@ export default function Careers() {
               <Briefcase className="w-4 h-4 text-primary" />
               <span className="text-sm font-medium text-primary">Join Our Team</span>
             </div>
-            <h1 className="text-4xl md:text-6xl font-heading font-bold mb-6">
+            <h1 className="text-4xl md:text-6xl font-h1 font-bold mb-6">
               Build the Future of <br />
               <span className="text-gradient">Creative Storytelling</span>
             </h1>
@@ -89,7 +89,7 @@ export default function Careers() {
         <div className="container-custom">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-heading font-bold mb-4">Why West Levy?</h2>
+              <h2 className="text-3xl md:text-4xl font-h3-h6 font-bold mb-4">Why West Levy?</h2>
               <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
                 We're a small, mighty team punching above our weight class. Our clients range from
                 venture-backed startups to Fortune 500 companies — and we treat every project like it's our own.
@@ -105,7 +105,7 @@ export default function Careers() {
                       <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                         <Icon className="w-6 h-6 text-background" />
                       </div>
-                      <h3 className="text-lg font-heading font-semibold mb-2">{benefit.title}</h3>
+                      <h3 className="text-lg font-h3-h6 font-semibold mb-2">{benefit.title}</h3>
                       <p className="text-sm text-muted-foreground leading-relaxed">{benefit.description}</p>
                     </CardContent>
                   </Card>
@@ -121,7 +121,7 @@ export default function Careers() {
         <div className="container-custom">
           <div className="max-w-5xl mx-auto">
             <div className="mb-12">
-              <h2 className="text-3xl md:text-4xl font-heading font-bold mb-4">Current Openings</h2>
+              <h2 className="text-3xl md:text-4xl font-h3-h6 font-bold mb-4">Current Openings</h2>
               <p className="text-lg text-muted-foreground">
                 We're growing fast and always looking for exceptional talent. Check out our open positions below.
               </p>
@@ -138,7 +138,7 @@ export default function Careers() {
                             <Briefcase className="w-6 h-6 text-primary" />
                           </div>
                           <div>
-                            <h3 className="text-2xl font-heading font-bold mb-2 group-hover:text-primary transition-colors">
+                            <h3 className="text-2xl font-h3-h6 font-bold mb-2 group-hover:text-primary transition-colors">
                               {job.title}
                             </h3>
                             <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
@@ -177,7 +177,7 @@ export default function Careers() {
           <div className="max-w-5xl mx-auto">
             <div className="grid md:grid-cols-2 gap-12 items-center">
               <div>
-                <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6">
+                <h2 className="text-3xl md:text-4xl font-h3-h6 font-bold mb-6">
                   Our Culture
                 </h2>
                 <div className="space-y-4 text-muted-foreground leading-relaxed">
@@ -219,7 +219,7 @@ export default function Careers() {
       <section className="section-padding bg-gradient-to-br from-secondary/10 via-background to-primary/10">
         <div className="container-custom">
           <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6">
+            <h2 className="text-3xl md:text-4xl font-h3-h6 font-bold mb-6">
               Don't See Your Role?
             </h2>
             <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
@@ -238,7 +238,7 @@ export default function Careers() {
         <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
         <div className="container-custom relative z-10">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6 text-background">
+            <h2 className="text-3xl md:text-4xl font-h3-h6 font-bold mb-6 text-background">
               Ready to Make an Impact?
             </h2>
             <p className="text-lg text-background/90 leading-relaxed mb-8">

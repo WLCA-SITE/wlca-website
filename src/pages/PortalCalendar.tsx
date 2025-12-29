@@ -85,7 +85,7 @@ const PortalCalendar = () => {
         <div className="container-custom flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <p className="text-muted-foreground text-sm">Bookings</p>
-            <h1 className="font-heading text-2xl md:text-3xl font-bold text-foreground">
+            <h1 className="font-h3-h6 text-2xl md:text-3xl font-bold text-foreground">
               Calendar & Performance
             </h1>
           </div>
@@ -100,7 +100,7 @@ const PortalCalendar = () => {
           <div className="lg:col-span-2 space-y-6">
             {/* Connection Status */}
             <div className="bg-card p-8 rounded-2xl border border-border">
-              <h2 className="font-heading text-xl font-semibold mb-6">Calendly Connection</h2>
+              <h2 className="font-h3-h6 text-xl font-semibold mb-6">Calendly Connection</h2>
               <div className="flex items-start gap-4">
                 <div
                   className={`w-12 h-12 rounded-full flex items-center justify-center ${
@@ -154,7 +154,7 @@ const PortalCalendar = () => {
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
                 <BarChart className="w-7 h-7 text-primary" />
               </div>
-              <h2 className="font-heading text-xl font-semibold text-foreground mb-2">
+              <h2 className="font-h3-h6 text-xl font-semibold text-foreground mb-2">
                 Booking Analytics Coming in Phase 2
               </h2>
               <p className="text-muted-foreground max-w-md mx-auto">
@@ -171,7 +171,7 @@ const PortalCalendar = () => {
                 <div className="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center">
                   <BarChart className="w-5 h-5 text-secondary" />
                 </div>
-                <h3 className="font-heading font-semibold text-foreground">Future Metrics</h3>
+                <h3 className="font-h3-h6 font-semibold text-foreground">Future Metrics</h3>
               </div>
               <p className="text-sm text-muted-foreground mb-3">
                 Phase 2 will include:
@@ -201,7 +201,7 @@ const PortalCalendar = () => {
                 <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center">
                   <Sparkles className="w-5 h-5 text-accent" />
                 </div>
-                <h3 className="font-heading font-semibold text-foreground">
+                <h3 className="font-h3-h6 font-semibold text-foreground">
                   Feature Requests
                 </h3>
               </div>
@@ -218,7 +218,7 @@ const PortalCalendar = () => {
                 <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
                   <Calendar className="w-5 h-5 text-primary" />
                 </div>
-                <h3 className="font-heading font-semibold text-foreground">Calendly Dashboard</h3>
+                <h3 className="font-h3-h6 font-semibold text-foreground">Calendly Dashboard</h3>
               </div>
               <p className="text-sm text-muted-foreground mb-4">
                 View your full booking calendar and availability in Calendly.

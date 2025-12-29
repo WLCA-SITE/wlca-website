@@ -172,9 +172,27 @@ export function ImageUpload({
       }
     } catch (error: unknown) {
       console.error('Upload error:', error);
+
+      let errorMessage = "Failed to upload image. Please try again.";
+
+      if (error instanceof Error) {
+        // Provide specific guidance for common errors
+        if (error.message.includes("403") || error.message.includes("Forbidden")) {
+          errorMessage = "Permission denied. Please try logging out and back in.";
+        } else if (error.message.includes("401") || error.message.includes("Unauthorized")) {
+          errorMessage = "Your session has expired. Please log in again.";
+        } else if (error.message.includes("413") || error.message.includes("Payload Too Large")) {
+          errorMessage = `File is too large. Maximum size is ${maxSizeMB}MB.`;
+        } else if (error.message.includes("storage")) {
+          errorMessage = "Storage error. Please contact support if this persists.";
+        } else {
+          errorMessage = error.message;
+        }
+      }
+
       toast({
         title: "Upload failed",
-        description: error instanceof Error ? error.message : "Failed to upload image. Please try again.",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
