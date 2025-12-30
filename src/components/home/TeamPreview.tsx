@@ -6,7 +6,7 @@ import { TeamCarousel } from "./TeamCarousel";
 
 export function TeamPreview() {
   const { agents, loading, error } = useAgents();
-  const featured = agents.filter((agent) => agent.is_featured).slice(0, 4);
+  const featured = agents.filter((agent) => agent.is_featured);
   const toDisplay = featured.length > 0 ? featured : agents.slice(0, 4);
 
   return (

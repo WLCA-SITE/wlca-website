@@ -15,11 +15,14 @@ export function useAuth() {
         setSession(session);
         setUser(session?.user ?? null);
         if (session?.user) {
-          fetchUserRole(session.user.id).then(setUserRole).catch(() => setUserRole(null));
+          fetchUserRole(session.user.id)
+            .then(setUserRole)
+            .catch(() => setUserRole(null))
+            .finally(() => setLoading(false));
         } else {
           setUserRole(null);
+          setLoading(false);
         }
-        setLoading(false);
       }
     );
 
@@ -28,9 +31,13 @@ export function useAuth() {
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
-        fetchUserRole(session.user.id).then(setUserRole).catch(() => setUserRole(null));
+        fetchUserRole(session.user.id)
+          .then(setUserRole)
+          .catch(() => setUserRole(null))
+          .finally(() => setLoading(false));
+      } else {
+        setLoading(false);
       }
-      setLoading(false);
     });
 
     return () => subscription.unsubscribe();

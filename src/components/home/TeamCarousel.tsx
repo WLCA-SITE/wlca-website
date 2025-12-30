@@ -10,7 +10,7 @@ export interface CarouselAgent {
   first_name: string;
   last_name: string;
   role_title: string | null;
-  media: { url: string; is_primary?: boolean; sort_order?: number }[];
+  media: { url: string; type: string; is_primary?: boolean; sort_order?: number }[];
 }
 
 interface Props {
@@ -42,9 +42,15 @@ export function TeamCarousel({ agents, loading, error }: Props) {
     };
   }, [embla]);
 
-  const pickImage = (media?: { url: string; is_primary?: boolean; sort_order?: number }[]) => {
+  const pickImage = (media?: { url: string; type: string; is_primary?: boolean; sort_order?: number }[]) => {
     if (!media || media.length === 0) return null;
-    const sorted = [...media].sort((a, b) => {
+
+    // Filter for portrait type images only
+    const portraits = media.filter(m => m.type === 'portrait');
+    if (portraits.length === 0) return null;
+
+    // Sort by primary first, then sort_order
+    const sorted = [...portraits].sort((a, b) => {
       const primaryA = a.is_primary ? 0 : 1;
       const primaryB = b.is_primary ? 0 : 1;
       const orderA = a.sort_order ?? 0;

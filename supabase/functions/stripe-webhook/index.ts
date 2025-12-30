@@ -90,8 +90,42 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
   const { data: authData } = await supabase.auth.admin.listUsers();
   const user = authData.users.find((u) => u.email === customer_email);
 
+  // If user doesn't exist yet, generate signup token for later signup
   if (!user) {
-    console.error(`User not found for email: ${customer_email}`);
+    console.log(`[Checkout] User not found, generating signup token for: ${customer_email}`);
+
+    // Generate unique token
+    const { data: tokenData, error: tokenGenError } = await supabase
+      .rpc('generate_signup_token');
+
+    if (tokenGenError || !tokenData) {
+      console.error(`[Checkout] Error generating token: ${tokenGenError?.message}`);
+      return;
+    }
+
+    const signupToken = tokenData as string;
+
+    // Store token with checkout session info
+    const { error: tokenError } = await supabase
+      .from('partner_signup_tokens')
+      .insert({
+        token: signupToken,
+        email: customer_email!,
+        stripe_checkout_session_id: session.id,
+      });
+
+    if (tokenError) {
+      console.error(`[Checkout] Error storing token: ${tokenError.message}`);
+      return;
+    }
+
+    console.log(`[Checkout] Generated signup token for ${customer_email}`);
+    console.log(`[Checkout] Token: ${signupToken}`);
+    console.log(`[Checkout] Magic link: ${Deno.env.get('SITE_URL') || 'http://localhost:8080'}/auth?token=${signupToken}&email=${encodeURIComponent(customer_email!)}`);
+
+    // TODO: Send email with magic signup link
+    // For now, the token is logged above for manual testing
+
     return;
   }
 

@@ -20,9 +20,9 @@ export function AboutSection() {
               <p>
                 Co-founded by <span className="text-foreground font-medium">Heather Wing</span>, 
                 a strategist recognized among the{" "}
-                <a 
-                  href="https://everything-pr.com/women-in-public-relations/" 
-                  target="_blank" 
+                <a
+                  href="https://everything-pr.com/women-in-public-relations/#ez-toc-container"
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary hover:underline"
                 >

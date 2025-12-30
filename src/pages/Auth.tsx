@@ -4,9 +4,10 @@ import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Eye, EyeOff, Mail, Lock, User, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, ArrowRight, CheckCircle2, ShieldCheck, AlertCircle } from "lucide-react";
 import { z } from "zod";
 
 const loginSchema = z.object({
@@ -30,11 +31,65 @@ const Auth = () => {
     fullName: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [signupToken, setSignupToken] = useState<string | null>(null);
+  const [tokenValid, setTokenValid] = useState<boolean | null>(null);
+  const [tokenChecking, setTokenChecking] = useState(false);
+
   const navigate = useNavigate();
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
 
   const purchaseSuccess = useMemo(() => searchParams.get("purchase") === "success", [searchParams]);
+  const tokenFromUrl = useMemo(() => searchParams.get("token"), [searchParams]);
+  const emailFromUrl = useMemo(() => searchParams.get("email"), [searchParams]);
+
+  // Check and validate signup token
+  useEffect(() => {
+    const validateToken = async () => {
+      if (!tokenFromUrl || !emailFromUrl) {
+        setTokenValid(null);
+        return;
+      }
+
+      setTokenChecking(true);
+
+      try {
+        // Validate token using RPC function
+        const { data: isValid, error } = await supabase
+          .rpc('validate_signup_token', {
+            _token: tokenFromUrl,
+            _email: emailFromUrl
+          });
+
+        if (error) throw error;
+
+        if (isValid) {
+          setSignupToken(tokenFromUrl);
+          setTokenValid(true);
+          setFormData(prev => ({ ...prev, email: emailFromUrl }));
+          setIsLogin(false); // Force signup mode
+          toast({
+            title: "Signup link verified!",
+            description: "Complete your account creation below.",
+          });
+        } else {
+          setTokenValid(false);
+          toast({
+            title: "Invalid or expired link",
+            description: "This signup link is no longer valid. Please contact support.",
+            variant: "destructive",
+          });
+        }
+      } catch (error) {
+        console.error("Token validation error:", error);
+        setTokenValid(false);
+      } finally {
+        setTokenChecking(false);
+      }
+    };
+
+    validateToken();
+  }, [tokenFromUrl, emailFromUrl, toast]);
 
   useEffect(() => {
     if (purchaseSuccess) {
@@ -102,17 +157,54 @@ const Auth = () => {
         });
       } else {
         const redirectTo = `${window.location.origin}/client/dashboard`;
-        const { error } = await supabase.auth.signUp({
+        const { error, data } = await supabase.auth.signUp({
           email: formData.email,
           password: formData.password,
           options: {
             emailRedirectTo: redirectTo,
             data: {
               full_name: formData.fullName,
+              signup_token: signupToken || undefined, // Pass token to user metadata
             },
           },
         });
         if (error) throw error;
+
+        // If using a token, mark it as used and process the purchase
+        if (signupToken && data.user) {
+          await supabase.rpc('mark_token_used', {
+            _token: signupToken,
+            _user_id: data.user.id
+          });
+
+          // Process the pending purchase automatically
+          try {
+            const processResponse = await fetch(
+              `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/process-token-signup`,
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+                },
+                body: JSON.stringify({
+                  token: signupToken,
+                  userId: data.user.id,
+                }),
+              }
+            );
+
+            if (!processResponse.ok) {
+              console.error('Failed to process token signup:', await processResponse.text());
+            } else {
+              console.log('Purchase processed successfully');
+            }
+          } catch (processError) {
+            console.error('Error processing purchase:', processError);
+            // Don't block signup on processing error
+          }
+        }
+
         setSignupSuccess(true);
         setSignupEmail(formData.email);
         setFormData({ email: "", password: "", fullName: "" });
@@ -140,6 +232,8 @@ const Auth = () => {
 
   const backgroundImage =
     "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80";
+
+  const hasValidToken = tokenValid === true;
 
   return (
     <Layout>
@@ -171,52 +265,66 @@ const Auth = () => {
               </div>
             )}
 
+            {hasValidToken && (
+              <div className="mb-6">
+                <Alert className="bg-blue-500/10 border-blue-500/40 text-blue-100">
+                  <ShieldCheck className="h-4 w-4" />
+                  <AlertDescription>
+                    Complete your partnership signup using your verified purchase link.
+                  </AlertDescription>
+                </Alert>
+              </div>
+            )}
+
+            {tokenValid === false && (
+              <div className="mb-6">
+                <Alert className="bg-red-500/10 border-red-500/40 text-red-100">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>
+                    This signup link is invalid or has expired. Please contact support for assistance.
+                  </AlertDescription>
+                </Alert>
+              </div>
+            )}
+
             <div className="space-y-2 mb-6">
               <p className="text-sm text-white/70">Partners</p>
-              <h1 className="text-3xl font-heading font-semibold text-white">Create your account</h1>
-              <p className="text-sm text-white/60">
-                Already have an account?{" "}
+              <h1 className="text-3xl font-heading font-semibold text-white">
+                {isLogin ? "Sign in to your account" : "Create your account"}
+              </h1>
+            </div>
+
+            {!hasValidToken && (
+              <div className="flex gap-2 mb-6">
                 <button
-                  type="button"
                   onClick={() => {
                     setIsLogin(true);
                     setSignupSuccess(false);
                   }}
-                  className="text-primary font-medium"
+                  className={`flex-1 py-3 rounded-lg font-medium transition-colors ${
+                    isLogin
+                      ? "bg-white text-slate-900"
+                      : "bg-slate-800 text-white/70 hover:text-white"
+                  }`}
                 >
-                  Sign in
+                  Sign In
                 </button>
-              </p>
-            </div>
-
-            <div className="flex gap-2 mb-6">
-              <button
-                onClick={() => {
-                  setIsLogin(true);
-                  setSignupSuccess(false);
-                }}
-                className={`flex-1 py-3 rounded-lg font-medium transition-colors ${
-                  isLogin
-                    ? "bg-white text-slate-900"
-                    : "bg-slate-800 text-white/70 hover:text-white"
-                }`}
-              >
-                Sign In
-              </button>
-              <button
-                onClick={() => {
-                  setIsLogin(false);
-                  setSignupSuccess(false);
-                }}
-                className={`flex-1 py-3 rounded-lg font-medium transition-colors ${
-                  !isLogin
-                    ? "bg-white text-slate-900"
-                    : "bg-slate-800 text-white/70 hover:text-white"
-                }`}
-              >
-                Sign Up
-              </button>
-            </div>
+                <button
+                  onClick={() => {
+                    setIsLogin(false);
+                    setSignupSuccess(false);
+                  }}
+                  disabled={tokenValid === false}
+                  className={`flex-1 py-3 rounded-lg font-medium transition-colors ${
+                    !isLogin
+                      ? "bg-white text-slate-900"
+                      : "bg-slate-800 text-white/70 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                  }`}
+                >
+                  Sign Up
+                </button>
+              </div>
+            )}
 
             {signupSuccess && !isLogin ? (
               <div className="space-y-4 text-center bg-slate-800/60 border border-white/10 rounded-xl p-6">
@@ -229,7 +337,7 @@ const Auth = () => {
                   Open the email from West Levy Creative Agency to confirm your account.
                 </p>
                 <ul className="text-sm text-white/60 space-y-1 text-left">
-                  <li>• Check spam or promotions if you don’t see it.</li>
+                  <li>• Check spam or promotions if you don't see it.</li>
                   <li>• Click the link to be redirected to your dashboard.</li>
                   <li>• Need help? Contact hello@westlevy.com.</li>
                 </ul>
@@ -286,7 +394,8 @@ const Auth = () => {
                       onChange={(e) =>
                         setFormData({ ...formData, email: e.target.value })
                       }
-                      className="pl-10 bg-slate-800/70 border-white/10 text-white placeholder:text-white/40"
+                      disabled={hasValidToken} // Lock email if using token
+                      className="pl-10 bg-slate-800/70 border-white/10 text-white placeholder:text-white/40 disabled:opacity-60"
                     />
                   </div>
                   {errors.email && (
@@ -327,7 +436,7 @@ const Auth = () => {
                   )}
                 </div>
 
-                <Button type="submit" disabled={isLoading} className="w-full">
+                <Button type="submit" disabled={isLoading || tokenChecking} className="w-full">
                   {isLoading ? "Please wait..." : isLogin ? "Sign In" : "Create Account"}
                   {!isLoading && <ArrowRight className="w-4 h-4 ml-2" />}
                 </Button>

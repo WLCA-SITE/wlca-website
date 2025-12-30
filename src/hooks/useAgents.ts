@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 interface AgentMedia {
   id?: string;
   url: string;
+  type: string;
   is_primary?: boolean;
   sort_order?: number;
 }
@@ -41,7 +42,7 @@ export function useAgents() {
       setError(null);
       const { data, error } = await supabase
         .from("agent_profiles")
-        .select("id, slug, first_name, last_name, role_title, short_bio, is_featured, agent_media(url, is_primary, sort_order)")
+        .select("id, slug, first_name, last_name, role_title, short_bio, is_featured, agent_media(url, type, is_primary, sort_order)")
         .eq("is_published", true)
         .order("first_name") as { data: AgentQueryResult[] | null; error: unknown };
 

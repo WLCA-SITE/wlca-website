@@ -126,6 +126,289 @@ WHERE email = 'agent.test@westlevy.com';
 
 ---
 
+## Scenario 2A: Token-Based Partner Signup
+
+**Goal:** Verify secure token-based signup after purchase
+
+This scenario tests the complete flow:
+1. Customer purchases subscription (no account yet)
+2. Webhook generates signup token
+3. Customer receives magic link
+4. Customer creates account with token
+5. Account automatically linked to purchase
+
+### Step 1: Simulate Purchase Without Account
+
+**Setup webhook listener:**
+```bash
+# Terminal 1: Serve webhook function
+supabase functions serve stripe-webhook --env-file .env.local --no-verify-jwt
+
+# Terminal 2: Forward webhooks
+stripe listen --forward-to http://127.0.0.1:54321/functions/v1/stripe-webhook
+```
+
+**Make test purchase:**
+1. Visit http://localhost:8080/services
+2. Select a tier (e.g., Foundation - €400/month)
+3. Click "Start Partnership Now"
+4. Fill Stripe checkout form:
+   - Email: `newpartner@example.com` (IMPORTANT: Use email that DOESN'T exist in system yet)
+   - Card: `4242 4242 4242 4242`
+   - Other fields: Any valid data
+5. Complete payment
+
+**Expected webhook behavior:**
+```
+[Checkout] Mode: subscription, Email: newpartner@example.com
+[Checkout] User not found, generating signup token for: newpartner@example.com
+[Checkout] Generated signup token for newpartner@example.com
+[Checkout] Token: [32-char token]
+[Checkout] Magic link: http://localhost:8080/auth?token=[token]&email=newpartner%40example.com
+```
+
+### Step 2: Verify Token Created
+
+**Check database:**
+```sql
+SELECT token, email, used, expires_at, stripe_checkout_session_id
+FROM partner_signup_tokens
+WHERE email = 'newpartner@example.com'
+ORDER BY created_at DESC
+LIMIT 1;
+```
+
+**Expected:**
+- ✅ Token row exists
+- ✅ `used = false`
+- ✅ `expires_at` is 7 days from now
+- ✅ `stripe_checkout_session_id` matches checkout session
+- ✅ Email matches purchase email
+
+### Step 3: Use Magic Link to Signup
+
+1. Copy the magic link from webhook logs (or construct manually):
+   ```
+   http://localhost:8080/auth?token=[token-from-db]&email=newpartner@example.com
+   ```
+
+2. Navigate to that URL in browser
+
+**Expected:**
+- ✅ Auth page loads
+- ✅ Blue alert box appears: "Complete your partnership signup using your verified purchase link"
+- ✅ Email field is pre-filled with `newpartner@example.com`
+- ✅ Email field is disabled (locked)
+- ✅ Form is in signup mode (not login)
+- ✅ "Partners" / "Agents" tabs NOT shown (token flow takes precedence)
+
+3. Fill signup form:
+   - Full Name: `New Partner`
+   - Password: `SecurePass123!`
+   - Confirm password: `SecurePass123!`
+
+4. Click "Create Account"
+
+**Expected:**
+- ✅ Account created successfully
+- ✅ Toast: "Check your email - We sent a verification link to finish creating your account."
+- ✅ Form replaced with email verification message
+
+**Check console logs (browser dev tools):**
+```
+Token marked as used
+Purchase processed successfully
+```
+
+### Step 4: Verify Token Marked as Used
+
+**Check database:**
+```sql
+SELECT token, email, used, used_at, used_by_user_id
+FROM partner_signup_tokens
+WHERE email = 'newpartner@example.com'
+ORDER BY created_at DESC
+LIMIT 1;
+```
+
+**Expected:**
+- ✅ `used = true`
+- ✅ `used_at` is recent timestamp
+- ✅ `used_by_user_id` matches created user ID
+
+### Step 5: Verify User Created
+
+**Check auth.users:**
+```sql
+SELECT id, email, email_confirmed_at, created_at
+FROM auth.users
+WHERE email = 'newpartner@example.com';
+```
+
+**Expected:**
+- ✅ User row exists
+- ✅ `email_confirmed_at` is NULL (needs email verification)
+- ✅ User ID matches `used_by_user_id` in token
+
+### Step 6: Verify Purchase Processed
+
+**Check stripe_customers:**
+```sql
+SELECT user_id, stripe_customer_id, email
+FROM stripe_customers
+WHERE email = 'newpartner@example.com';
+```
+
+**Expected:**
+- ✅ Row exists
+- ✅ `user_id` matches created user
+- ✅ `stripe_customer_id` populated
+
+**Check stripe_subscriptions:**
+```sql
+SELECT user_id, tier_id, status, billing_period
+FROM stripe_subscriptions
+WHERE user_id = (SELECT id FROM auth.users WHERE email = 'newpartner@example.com');
+```
+
+**Expected:**
+- ✅ Row exists
+- ✅ `tier_id` matches purchased tier
+- ✅ `status = 'active'` or `'trialing'`
+- ✅ All subscription fields populated
+
+**Check partner_profiles:**
+```sql
+SELECT user_id, contact_name, account_status
+FROM partner_profiles
+WHERE user_id = (SELECT id FROM auth.users WHERE email = 'newpartner@example.com');
+```
+
+**Expected:**
+- ✅ Row exists
+- ✅ `account_status = 'active'`
+- ✅ `contact_name` populated (from checkout or user metadata)
+
+**Check user_roles:**
+```sql
+SELECT user_id, role
+FROM user_roles
+WHERE user_id = (SELECT id FROM auth.users WHERE email = 'newpartner@example.com');
+```
+
+**Expected:**
+- ✅ Row exists
+- ✅ `role = 'partner'`
+
+**Check campaigns:**
+```sql
+SELECT user_id, name, tier_id, status, stripe_subscription_id
+FROM campaigns
+WHERE user_id = (SELECT id FROM auth.users WHERE email = 'newpartner@example.com');
+```
+
+**Expected:**
+- ✅ Row exists
+- ✅ `status = 'active'`
+- ✅ `tier_id` matches subscription
+- ✅ `stripe_subscription_id` populated
+- ✅ Campaign name based on tier (e.g., "Foundation Campaign")
+
+### Step 7: Verify Email and Login
+
+1. Check for verification email (in local Supabase inbox or email service)
+2. Click verification link in email
+3. Should redirect to `/client/dashboard`
+
+**If email not available, manually confirm:**
+```sql
+UPDATE auth.users
+SET email_confirmed_at = now()
+WHERE email = 'newpartner@example.com';
+```
+
+4. Navigate to http://localhost:8080/auth
+5. Click "Partners" tab
+6. Sign in:
+   - Email: `newpartner@example.com`
+   - Password: `SecurePass123!`
+
+**Expected:**
+- ✅ Login successful
+- ✅ Redirects to `/client/dashboard`
+- ✅ Dashboard shows campaign created from purchase
+- ✅ Billing page shows active subscription
+- ✅ All partner data accessible
+
+### Step 8: Security Tests
+
+**Test 1: Token Reuse Prevention**
+1. Copy the same magic link used earlier
+2. Open in new incognito window
+3. Try to signup again with different email
+
+**Expected:**
+- ✅ Red alert: "This signup link is invalid or has expired"
+- ✅ Email field NOT pre-filled
+- ✅ Signup button disabled
+- ✅ Cannot create account with used token
+
+**Test 2: Invalid Token**
+1. Visit `http://localhost:8080/auth?token=INVALID123&email=test@example.com`
+
+**Expected:**
+- ✅ Red alert: "This signup link is invalid or has expired"
+- ✅ Toast notification: "Invalid or expired link"
+- ✅ Cannot proceed with signup
+
+**Test 3: Mismatched Email**
+1. Get valid token from database
+2. Visit `http://localhost:8080/auth?token=[valid-token]&email=wrong@example.com`
+
+**Expected:**
+- ✅ Token validation fails
+- ✅ Red alert shown
+- ✅ Cannot signup
+
+**Test 4: Expired Token**
+```sql
+-- Manually expire a token for testing
+UPDATE partner_signup_tokens
+SET expires_at = now() - interval '1 day'
+WHERE email = '[test-email]' AND used = false;
+```
+
+Then try to use that token's magic link.
+
+**Expected:**
+- ✅ Token validation fails
+- ✅ Error message shown
+- ✅ Cannot signup with expired token
+
+### Step 9: Production Verification
+
+**After deploying to production:**
+
+1. Use Stripe test mode for purchase
+2. Check webhook logs in Supabase dashboard:
+   - Functions → process-token-signup → Logs
+   - Functions → stripe-webhook → Logs
+
+3. Verify magic link in production email
+4. Complete full signup flow
+5. Confirm all database records created
+
+**Production checklist:**
+- [ ] Webhook URL configured in Stripe dashboard
+- [ ] Webhook secret set in Supabase secrets
+- [ ] Email service configured (SendGrid, etc.)
+- [ ] Magic links use production domain
+- [ ] All Edge Functions deployed
+- [ ] Migrations applied to production
+- [ ] Test purchase completes successfully
+
+---
+
 ## Scenario 3: Partner Full Flow (With Test Data)
 
 **Goal:** Test complete partner dashboard experience

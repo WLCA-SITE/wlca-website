@@ -607,6 +607,45 @@ export type Database = {
         }
         Relationships: []
       }
+      partner_signup_tokens: {
+        Row: {
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          stripe_checkout_session_id: string | null
+          token: string
+          updated_at: string
+          used: boolean
+          used_at: string | null
+          used_by_user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          stripe_checkout_session_id?: string | null
+          token: string
+          updated_at?: string
+          used?: boolean
+          used_at?: string | null
+          used_by_user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          stripe_checkout_session_id?: string | null
+          token?: string
+          updated_at?: string
+          used?: boolean
+          used_at?: string | null
+          used_by_user_id?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -824,6 +863,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      generate_signup_token: { Args: never; Returns: string }
       get_active_campaigns_count: {
         Args: { _user_id: string }
         Returns: number
@@ -848,6 +888,21 @@ export type Database = {
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_agent: { Args: { _user_id: string }; Returns: boolean }
       is_partner: { Args: { _user_id: string }; Returns: boolean }
+      mark_token_used: {
+        Args: { _token: string; _user_id: string }
+        Returns: boolean
+      }
+      process_pending_token_purchases: {
+        Args: never
+        Returns: {
+          details: Json
+          processed_count: number
+        }[]
+      }
+      validate_signup_token: {
+        Args: { _email: string; _token: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "user" | "agent" | "admin" | "super_admin" | "partner"

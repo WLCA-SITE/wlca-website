@@ -64,11 +64,36 @@ const WhoWeAre = () => {
                 <div className="space-y-6 text-base text-muted-foreground leading-relaxed mb-12">
                   <p>
                     Co-founded by <strong className="text-foreground">Heather Wing</strong>, a strategist recognized among the
-                    Top Women in PR and a Entrepreneur-featured communications leader, West Levy Creative exists at the
+                    <a
+                      href="https://everything-pr.com/women-in-public-relations/#ez-toc-container"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline"
+                    >
+                      Top Women in PR
+                    </a>{" "}
+                    and a Entrepreneur-featured communications leader, West Levy Creative exists at the
                     intersection of art, analytics, and advocacy.
                   </p>
                   <p>
-                    Heather's career began under the leadership of media visionaries Barry Diller and Dara Khosrowshahi
+                    Heather's career began under the leadership of media visionaries{" "}
+                    <a
+                      href="https://www.iac.com/leadership/barry-diller"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline"
+                    >
+                      Barry Diller
+                    </a>{" "}
+                    and{" "}
+                    <a
+                      href="https://www.uber.com/us/en/about/leadership/dara-khosrowshahi/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline"
+                    >
+                      Dara Khosrowshahi
+                    </a>
                     at USA Networks back in 1999 — an experience that grounded her in strategic planning, digital
                     transformation, and the power of narrative-driven growth.
                   </p>
