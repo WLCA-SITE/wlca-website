@@ -1,0 +1,32 @@
+#!/bin/bash
+# Git pre-commit hook
+# Auto-generates TypeScript types when migrations are modified
+
+# Colors
+YELLOW='\033[1;33m'
+GREEN='\033[0;32m'
+NC='\033[0m'
+
+# Check if any migration files are being committed
+MIGRATIONS_CHANGED=$(git diff --cached --name-only | grep "^supabase/migrations/.*\.sql$" || true)
+
+if [ -n "$MIGRATIONS_CHANGED" ]; then
+    echo -e "${YELLOW}Migration files changed, auto-generating types...${NC}"
+
+    # Check if Supabase is running
+    if ! supabase status > /dev/null 2>&1; then
+        echo -e "${YELLOW}Supabase not running. Starting...${NC}"
+        supabase start > /dev/null 2>&1
+    fi
+
+    # Generate types
+    if supabase gen types typescript --local > src/integrations/supabase/types.ts; then
+        # Stage the types file
+        git add src/integrations/supabase/types.ts
+        echo -e "${GREEN}✓ TypeScript types generated and staged${NC}"
+    else
+        echo -e "${YELLOW}Warning: Could not generate types. Continuing with commit...${NC}"
+    fi
+fi
+
+exit 0

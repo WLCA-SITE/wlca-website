@@ -30,14 +30,37 @@ export const PackageCards = ({ period = "monthly" }: PackageCardsProps) => {
   };
 
   const handleCheckout = async (tierId: string, priceId: string) => {
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+    const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+    if (!supabaseUrl) {
+      toast({
+        title: "Configuration error",
+        description: "Supabase URL missing. Check your environment variables.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const successUrl = `${window.location.origin}/checkout/success`;
+    const cancelUrl = `${window.location.origin}/checkout/cancel`;
+    const checkoutEndpoint = `${supabaseUrl}/functions/v1/create-checkout-session`;
+
     setCheckoutLoading(tierId);
 
     try {
-      // TODO: Replace with actual Supabase Edge Function call
-      const response = await fetch('/api/create-checkout-session', {
+      const response = await fetch(checkoutEndpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ priceId }),
+        headers: {
+          'Content-Type': 'application/json',
+          ...(supabaseAnonKey ? { Authorization: `Bearer ${supabaseAnonKey}` } : {}),
+        },
+        body: JSON.stringify({
+          priceId,
+          successUrl,
+          cancelUrl,
+          tierId,
+          period,
+        }),
       });
 
       if (!response.ok) throw new Error('Failed to create checkout session');

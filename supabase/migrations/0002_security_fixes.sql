@@ -33,34 +33,47 @@ begin
 end$$;
 
 -- 2) Harden RLS on auth_email_outbox
-alter table if exists public.auth_email_outbox enable row level security;
+-- NOTE: This table may not exist in all setups. Only apply policies if table exists.
+do $$
+begin
+  -- Check if table exists before working with it
+  if exists (
+    select 1
+    from information_schema.tables
+    where table_schema = 'public'
+      and table_name = 'auth_email_outbox'
+  ) then
+    -- Enable RLS
+    alter table public.auth_email_outbox enable row level security;
 
--- Drop existing permissive/duplicate policies
-drop policy if exists allow_insert_authenticated on public.auth_email_outbox;
-drop policy if exists no_read_write_others on public.auth_email_outbox;
-drop policy if exists worker_select on public.auth_email_outbox;
-drop policy if exists worker_update on public.auth_email_outbox;
-drop policy if exists auth_email_outbox_service_role_insert on public.auth_email_outbox;
-drop policy if exists auth_email_outbox_service_role_select on public.auth_email_outbox;
-drop policy if exists auth_email_outbox_service_role_update on public.auth_email_outbox;
+    -- Drop existing permissive/duplicate policies
+    drop policy if exists allow_insert_authenticated on public.auth_email_outbox;
+    drop policy if exists no_read_write_others on public.auth_email_outbox;
+    drop policy if exists worker_select on public.auth_email_outbox;
+    drop policy if exists worker_update on public.auth_email_outbox;
+    drop policy if exists auth_email_outbox_service_role_insert on public.auth_email_outbox;
+    drop policy if exists auth_email_outbox_service_role_select on public.auth_email_outbox;
+    drop policy if exists auth_email_outbox_service_role_update on public.auth_email_outbox;
 
--- Service-role-only access (avoids initplan re-eval by using scalar subselect)
-create policy auth_email_outbox_service_role_insert
-  on public.auth_email_outbox
-  for insert
-  to authenticated, service_role
-  with check ((select auth.role()) = 'service_role');
+    -- Service-role-only access (avoids initplan re-eval by using scalar subselect)
+    create policy auth_email_outbox_service_role_insert
+      on public.auth_email_outbox
+      for insert
+      to authenticated, service_role
+      with check ((select auth.role()) = 'service_role');
 
-create policy auth_email_outbox_service_role_select
-  on public.auth_email_outbox
-  for select
-  to authenticated, service_role
-  using ((select auth.role()) = 'service_role');
+    create policy auth_email_outbox_service_role_select
+      on public.auth_email_outbox
+      for select
+      to authenticated, service_role
+      using ((select auth.role()) = 'service_role');
 
-create policy auth_email_outbox_service_role_update
-  on public.auth_email_outbox
-  for update
-  to authenticated, service_role
-  using ((select auth.role()) = 'service_role')
-  with check ((select auth.role()) = 'service_role');
+    create policy auth_email_outbox_service_role_update
+      on public.auth_email_outbox
+      for update
+      to authenticated, service_role
+      using ((select auth.role()) = 'service_role')
+      with check ((select auth.role()) = 'service_role');
+  end if;
+end$$;
 

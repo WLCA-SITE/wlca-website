@@ -14,12 +14,21 @@ import Rewards from "./pages/Rewards";
 import Careers from "./pages/Careers";
 import Support from "./pages/Support";
 import Auth from "./pages/Auth";
+import CheckoutSuccess from "./pages/CheckoutSuccess";
+import CheckoutCancel from "./pages/CheckoutCancel";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import AgentLogin from "./pages/AgentLogin";
 import Portal from "./pages/Portal";
 import PortalOnboarding from "./pages/PortalOnboarding";
 import PortalProfile from "./pages/PortalProfile";
 import PortalSettings from "./pages/PortalSettings";
 import PortalInquiries from "./pages/PortalInquiries";
 import PortalCalendar from "./pages/PortalCalendar";
+import ClientDashboard from "./pages/client/ClientDashboard";
+import CampaignDetail from "./pages/client/CampaignDetail";
+import Billing from "./pages/client/Billing";
+import AlaCarte from "./pages/client/AlaCarte";
+import Settings from "./pages/client/Settings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -42,12 +51,97 @@ const App = () => (
           <Route path="/careers" element={<Careers />} />
           <Route path="/support" element={<Support />} />
           <Route path="/auth" element={<Auth />} />
-          <Route path="/portal" element={<Portal />} />
-          <Route path="/portal/onboarding" element={<PortalOnboarding />} />
-          <Route path="/portal/profile" element={<PortalProfile />} />
-          <Route path="/portal/settings" element={<PortalSettings />} />
-          <Route path="/portal/inquiries" element={<PortalInquiries />} />
-          <Route path="/portal/calendar" element={<PortalCalendar />} />
+          <Route path="/checkout/success" element={<CheckoutSuccess />} />
+          <Route path="/checkout/cancel" element={<CheckoutCancel />} />
+          <Route path="/agent-login" element={<AgentLogin />} />
+          <Route
+            path="/portal"
+            element={
+              <ProtectedRoute requireRole={["agent", "admin", "super_admin"]}>
+                <Portal />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/portal/onboarding"
+            element={
+              <ProtectedRoute requireRole={["agent", "admin", "super_admin"]}>
+                <PortalOnboarding />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/portal/profile"
+            element={
+              <ProtectedRoute requireRole={["agent", "admin", "super_admin"]}>
+                <PortalProfile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/portal/settings"
+            element={
+              <ProtectedRoute requireRole={["agent", "admin", "super_admin"]}>
+                <PortalSettings />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/portal/inquiries"
+            element={
+              <ProtectedRoute requireRole={["agent", "admin", "super_admin"]}>
+                <PortalInquiries />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/portal/calendar"
+            element={
+              <ProtectedRoute requireRole={["agent", "admin", "super_admin"]}>
+                <PortalCalendar />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/client/dashboard"
+            element={
+              <ProtectedRoute requireRole={["partner"]}>
+                <ClientDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/client/campaigns/:id"
+            element={
+              <ProtectedRoute requireRole={["partner"]}>
+                <CampaignDetail />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/client/billing"
+            element={
+              <ProtectedRoute requireRole={["partner"]}>
+                <Billing />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/client/ala-carte"
+            element={
+              <ProtectedRoute requireRole={["partner"]}>
+                <AlaCarte />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/client/settings"
+            element={
+              <ProtectedRoute requireRole={["partner"]}>
+                <Settings />
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

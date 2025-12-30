@@ -30,8 +30,8 @@ export const pricingTiers: PricingTier[] = [
     yearlyPrice: 4000, // ~17% discount (€4800 → €4000)
     currency: "€",
     stripePriceIds: {
-      monthly: "price_foundation_monthly", // Replace with actual Stripe Price ID
-      yearly: "price_foundation_yearly"    // Replace with actual Stripe Price ID
+      monthly: "price_1Sjnj3GaFjDjLXLxCT9iEeD0",
+      yearly: "price_1SjnjZGaFjDjLXLxjCOTaNk8"
     },
     description: "Entry-level visibility partnership providing foundational PR momentum for early-stage brands and creators.",
     features: [
@@ -52,8 +52,8 @@ export const pricingTiers: PricingTier[] = [
     yearlyPrice: 6000, // ~17% discount (€7200 → €6000)
     currency: "€",
     stripePriceIds: {
-      monthly: "price_ascent_monthly",
-      yearly: "price_ascent_yearly"
+      monthly: "price_1SjoEUGaFjDjLXLxasWn3SLT",
+      yearly: "price_1SjoF1GaFjDjLXLxhEqp7XRV"
     },
     description: "Visibility partnership providing enhanced PR momentum for growing brands and creators.",
     features: [
@@ -74,8 +74,8 @@ export const pricingTiers: PricingTier[] = [
     yearlyPrice: 8000, // ~17% discount (€9600 → €8000)
     currency: "€",
     stripePriceIds: {
-      monthly: "price_apex_monthly",
-      yearly: "price_apex_yearly"
+      monthly: "price_1SjoFoGaFjDjLXLxUYoYJZN0",
+      yearly: "price_1SjoGjGaFjDjLXLxvdrKXZiz"
     },
     description: "Premium visibility partnership for brands ready to scale their influence.",
     highlighted: true,
@@ -97,8 +97,8 @@ export const pricingTiers: PricingTier[] = [
     yearlyPrice: 10000, // ~17% discount (€12000 → €10000)
     currency: "€",
     stripePriceIds: {
-      monthly: "price_legacy_monthly",
-      yearly: "price_legacy_yearly"
+      monthly: "price_1SjoI0GaFjDjLXLxiKDiFrk7",
+      yearly: "price_1SjoIyGaFjDjLXLx6ki7O5im"
     },
     description: "Comprehensive creative partnership for brands committed to long-term visibility and influence.",
     features: [

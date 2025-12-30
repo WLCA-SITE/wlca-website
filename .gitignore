@@ -23,13 +23,16 @@ dist-ssr
 *.sln
 *.sw?
 
-# Local environment
+# Local environment - protect all env files except .env.example
 .env
 .env.local
+.env.production
+.env.development
+.env.staging
 .env.*.local
 env_bu
 *.env.backup
-!env.example
+!.env.example
 
 # Temporary files
 *.csv

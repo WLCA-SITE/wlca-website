@@ -247,23 +247,26 @@ const PortalOnboarding = () => {
 
       if (profileError) throw profileError;
 
-      // Add agent role to user (upsert to handle existing)
-      const { error: roleError } = await supabase
+      // Add agent role to user (check first to avoid duplicates)
+      const { data: existingRole } = await supabase
         .from("user_roles")
-        .upsert(
-          {
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("role", "agent")
+        .maybeSingle();
+
+      if (!existingRole) {
+        const { error: roleError } = await supabase
+          .from("user_roles")
+          .insert({
             user_id: user.id,
             role: "agent",
-          },
-          {
-            onConflict: "user_id,role",
-            ignoreDuplicates: true
-          }
-        );
+          });
 
-      // Don't fail entire operation if role already exists
-      if (roleError && !roleError.message.includes("duplicate")) {
-        console.warn("Role assignment warning:", roleError);
+        if (roleError) {
+          console.warn("Role assignment warning (non-critical):", roleError);
+          // Don't fail the entire operation for role assignment
+        }
       }
 
       toast({
@@ -280,15 +283,25 @@ const PortalOnboarding = () => {
 
       navigate("/portal");
     } catch (error: unknown) {
-      console.error("Profile creation error:", error);
+      console.error("Profile creation error (full details):", error);
+      console.error("Error type:", typeof error);
+      console.error("Error keys:", error ? Object.keys(error) : "null");
 
       let errorMessage = "Failed to create profile. Please try again.";
 
-      if (error instanceof Error) {
-        if (error.message.includes("duplicate key") || error.message.includes("unique")) {
+      // Handle different error types
+      if (error && typeof error === 'object' && 'message' in error) {
+        const errMsg = String(error.message);
+        console.error("Error message:", errMsg);
+
+        if (errMsg.includes("duplicate key") || errMsg.includes("unique")) {
           errorMessage = "A profile with this information already exists. Please try a different name or contact support.";
-        } else {
-          errorMessage = error.message;
+        } else if (errMsg.includes("violates")) {
+          errorMessage = `Database constraint error: ${errMsg}`;
+        } else if (errMsg.includes("permission") || errMsg.includes("policy")) {
+          errorMessage = "Permission denied. Please try logging out and back in.";
+        } else if (errMsg) {
+          errorMessage = errMsg;
         }
       }
 
